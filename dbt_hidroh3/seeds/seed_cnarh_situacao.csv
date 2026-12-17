@@ -1,0 +1,7 @@
+out_tsp_cd,tsp_ds_canonico,inclui_demanda_efetiva,inclui_demanda_em_analise,observacao
+1,Outorgado,true,false,Ato válido e ativo para composição da demanda efetiva
+2,Não Outorgável,false,false,Interferência não sujeita a outorga
+3,Em Análise,false,true,Preservado em demanda_em_analise_m3s como indicador antecedente
+4,Uso Insignificante,true,false,Combinado com OUT_TPO_CD = 8; contabilizar com flag de insignificante
+5,Indeferido,false,false,Descartado da demanda efetiva
+6,Inválido,false,false,Descartado da demanda efetiva

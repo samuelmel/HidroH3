@@ -1,0 +1,12 @@
+tfn_ds_padrao,macrosetor,eh_consuntivo
+Abastecimento Público,Abastecimento Público / Consumo Humano,true
+Consumo Humano,Abastecimento Público / Consumo Humano,true
+Irrigação,Irrigação,true
+Indústria,Indústria,true
+Mineração,Mineração,true
+Criação Animal,Criação Animal / Aquicultura,true
+Aquicultura,Criação Animal / Aquicultura,true
+Termelétrica,Indústria,true
+Aproveitamento Hidroelétrico,Não Consuntivo,false
+Lançamento de Efluentes,Lançamento de Efluentes,false
+Outros,Outros,true

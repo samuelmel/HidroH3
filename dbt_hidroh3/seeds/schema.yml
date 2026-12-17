@@ -1,0 +1,33 @@
+version: 2
+
+seeds:
+  - name: seed_cnarh_situacao
+    description: "Domínio oficial de situação da outorga (OUT_TSP_CD) conforme Guia CNARH40."
+    columns:
+      - name: out_tsp_cd
+        tests:
+          - not_null
+          - unique
+      - name: tsp_ds_canonico
+        tests:
+          - not_null
+      - name: inclui_demanda_efetiva
+        tests:
+          - not_null
+      - name: inclui_demanda_em_analise
+        tests:
+          - not_null
+
+  - name: seed_cnarh_finalidade_setor
+    description: "Mapeamento inicial de finalidades de uso (tfn_ds) para macrosetores do HidroH3."
+    columns:
+      - name: tfn_ds_padrao
+        tests:
+          - not_null
+          - unique
+      - name: macrosetor
+        tests:
+          - not_null
+      - name: eh_consuntivo
+        tests:
+          - not_null

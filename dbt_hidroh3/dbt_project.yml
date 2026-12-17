@@ -1,0 +1,32 @@
+name: "hidroh3"
+version: "0.1.0"
+config-version: 2
+
+profile: "hidroh3"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  hidroh3:
+    staging:
+      +schema: silver_stg
+      +materialized: view
+    intermediate:
+      +schema: silver_int
+      +materialized: table
+    marts:
+      +schema: gold
+      +materialized: table
+
+seeds:
+  hidroh3:
+    +schema: seeds

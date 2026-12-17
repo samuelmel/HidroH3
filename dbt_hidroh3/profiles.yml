@@ -1,0 +1,17 @@
+hidroh3:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/warehouse/hidroh3.duckdb
+      threads: 4
+      extensions:
+        - httpfs
+        - parquet
+        - spatial
+        - name: h3
+          repo: community
+      settings:
+        memory_limit: "10GB"
+        temp_directory: "../data/tmp_duckdb"
+        preserve_insertion_order: false
