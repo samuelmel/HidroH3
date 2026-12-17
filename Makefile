@@ -21,10 +21,10 @@ lint:
 	$(UV) run ruff check src tests
 
 ingest-ana:
-	@echo "Fase 1: ingestão ANA (CNARH, BHO 2017 5K, Q95%, ISH) a implementar em src/hidroh3/ingest/"
+	$(UV) run python -m hidroh3.ingest.ana_hydro
 
 ingest-inmet:
-	@echo "Fase 1: parser INMET em Polars a implementar em src/hidroh3/ingest/inmet_parser.py"
+	$(UV) run python -m hidroh3.ingest.inmet_parser
 
 build-pilot:
 	$(DBT) seed

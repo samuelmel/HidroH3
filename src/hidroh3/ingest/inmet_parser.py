@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import re
+import time
 import unicodedata
 import zipfile
 from dataclasses import dataclass
@@ -383,8 +384,9 @@ def download_inmet_year_zip(
     *,
     force_refresh: bool = False,
     timeout: float = 120.0,
+    max_retries: int = 6,
 ) -> Path:
-    """Download resumível (.part) do ZIP anual do INMET com verificação de tamanho."""
+    """Download resumível (.part) do ZIP anual do INMET com retomada automática em quedas."""
     raw_dir.mkdir(parents=True, exist_ok=True)
     target = raw_dir / f"{year}.zip"
     part = raw_dir / f"{year}.zip.part"
@@ -396,42 +398,58 @@ def download_inmet_year_zip(
     if force_refresh and part.exists():
         part.unlink()
 
-    existing_size = part.stat().st_size if part.exists() else 0
-    headers = dict(DEFAULT_HEADERS)
-    if existing_size > 0:
-        headers["Range"] = f"bytes={existing_size}-"
+    last_exc: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        existing_size = part.stat().st_size if part.exists() else 0
+        headers = dict(DEFAULT_HEADERS)
+        if existing_size > 0:
+            headers["Range"] = f"bytes={existing_size}-"
 
-    with httpx.Client(timeout=timeout, follow_redirects=True) as client:
-        with client.stream("GET", url, headers=headers) as resp:
-            if resp.status_code == 416 and part.exists():
-                part.replace(target)
-                return target
-            resp.raise_for_status()
+        try:
+            with (
+                httpx.Client(timeout=timeout, follow_redirects=True) as client,
+                client.stream("GET", url, headers=headers) as resp,
+            ):
+                if resp.status_code == 416 and part.exists():
+                    part.replace(target)
+                    return target
+                resp.raise_for_status()
 
-            mode = "ab" if resp.status_code == 206 and existing_size > 0 else "wb"
-            expected_total: int | None = None
-            content_range = resp.headers.get("content-range")
-            if content_range and "/" in content_range:
-                total_str = content_range.rsplit("/", 1)[-1]
-                if total_str.isdigit():
-                    expected_total = int(total_str)
-            elif resp.headers.get("content-length", "").isdigit():
-                expected_total = int(resp.headers["content-length"]) + (
-                    existing_size if mode == "ab" else 0
+                mode = "ab" if resp.status_code == 206 and existing_size > 0 else "wb"
+                expected_total: int | None = None
+                content_range = resp.headers.get("content-range")
+                if content_range and "/" in content_range:
+                    total_str = content_range.rsplit("/", 1)[-1]
+                    if total_str.isdigit():
+                        expected_total = int(total_str)
+                elif resp.headers.get("content-length", "").isdigit():
+                    expected_total = int(resp.headers["content-length"]) + (
+                        existing_size if mode == "ab" else 0
+                    )
+
+                with part.open(mode) as fh:
+                    for chunk in resp.iter_bytes(chunk_size=1024 * 512):
+                        if chunk:
+                            fh.write(chunk)
+
+            final_size = part.stat().st_size
+            if expected_total is not None and final_size < expected_total:
+                raise OSError(
+                    f"Download incompleto de {year}.zip: {final_size}/{expected_total} bytes"
                 )
+            part.replace(target)
+            return target
+        except (httpx.HTTPError, OSError) as exc:
+            last_exc = exc
+            if attempt < max_retries:
+                cur_mb = (part.stat().st_size / 1e6) if part.exists() else 0.0
+                print(
+                    f"  [INMET] Queda na conexão em {year}.zip ({cur_mb:.1f} MB salvos), "
+                    f"retomando tentativa {attempt + 1}/{max_retries}..."
+                )
+                time.sleep(min(2 * attempt, 10))
 
-            with part.open(mode) as fh:
-                for chunk in resp.iter_bytes(chunk_size=1024 * 512):
-                    if chunk:
-                        fh.write(chunk)
-
-    final_size = part.stat().st_size
-    if expected_total is not None and final_size < expected_total:
-        raise IOError(
-            f"Download incompleto de {year}.zip: {final_size}/{expected_total} bytes"
-        )
-    part.replace(target)
-    return target
+    raise OSError(f"Falha ao baixar {year}.zip após {max_retries} tentativas: {last_exc}")
 
 
 def parse_inmet_year_zip(
