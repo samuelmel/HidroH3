@@ -240,7 +240,8 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
-    :root {{
+    :root,
+    [data-theme="dark"] {{
       --basalt: #141517;
       --surface: #1b1d20;
       --elevated: #23262a;
@@ -250,9 +251,25 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       --ink-2: #a9afb8;
       --ink-3: #767d87;
       --ochre: #d98a3c;
-      --ochre-soft: rgba(217, 138, 60, 0.12);
       --teal: #3d9a8b;
       --crimson: #d05353;
+      --map-bg: #1e2022;
+      --legend-bg: rgba(20, 21, 23, 0.92);
+    }}
+    [data-theme="light"] {{
+      --basalt: #f4f5f7;
+      --surface: #ffffff;
+      --elevated: #eef0f3;
+      --hairline: rgba(15, 23, 42, 0.09);
+      --hairline-strong: rgba(15, 23, 42, 0.18);
+      --ink-1: #141517;
+      --ink-2: #4b525c;
+      --ink-3: #6c737d;
+      --ochre: #c26d1f;
+      --teal: #0f766e;
+      --crimson: #b91c1c;
+      --map-bg: #e5e7eb;
+      --legend-bg: rgba(255, 255, 255, 0.94);
     }}
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     body {{
@@ -292,7 +309,8 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
     }}
     .header-meta {{
       display: flex;
-      gap: 18px;
+      gap: 16px;
+      align-items: center;
       font-size: 0.76rem;
       color: var(--ink-2);
     }}
@@ -301,6 +319,18 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       font-weight: 500;
       color: var(--ink-1);
     }}
+    .theme-toggle {{
+      background: var(--elevated);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-1);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    .theme-toggle:hover {{ border-color: var(--ochre); }}
 
     .observatory {{
       flex: 1;
@@ -457,13 +487,13 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
 
     /* Mapa central */
     .map-stage {{ position: relative; width: 100%; height: 100%; min-height: 520px; }}
-    #map {{ width: 100%; height: 100%; background: #1e2022; }}
+    #map {{ width: 100%; height: 100%; background: var(--map-bg); }}
     .map-legend {{
       position: absolute;
       bottom: 20px;
       left: 16px;
       z-index: 600;
-      background: rgba(20, 21, 23, 0.92);
+      background: var(--legend-bg);
       backdrop-filter: blur(8px);
       border: 1px solid var(--hairline-strong);
       border-radius: 6px;
@@ -536,6 +566,7 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       <span>Malha H3 R7 <b>{_fmt_int(k['n_hex_r7'])}</b></span>
       <span>Outorgas ativas <b>{_fmt_int(k['n_outorgas_sup'] + k['n_outorgas_sub'])}</b></span>
       <span>INMET 2017–2026 <b>50,18M</b></span>
+      <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()">Tema: Escuro</button>
     </div>
   </header>
 
@@ -688,6 +719,16 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
         opacity: 0.72
       }})
     ]).addTo(map);
+    const esriLight = L.layerGroup([
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+        attribution: '&copy; Esri | HidroH3 (ANA/INMET)',
+        maxZoom: 16
+      }}),
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+        maxZoom: 16,
+        opacity: 0.82
+      }})
+    ]);
     const osmBase = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
       attribution: '&copy; OpenStreetMap | HidroH3',
       maxZoom: 18
@@ -698,6 +739,7 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
     }});
     L.control.layers({{
       'Grafite (Esri Dark Gray)': esriDark,
+      'Claro (Esri Light Gray)': esriLight,
       'OpenStreetMap': osmBase,
       'Satélite (Esri)': esriSat
     }}, null, {{ position: 'topright' }}).addTo(map);
@@ -782,7 +824,7 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       map.flyTo([-13.5, -43.5], 6, {{ duration: 0.8 }});
     }}
 
-    new Chart(document.getElementById('tsChart'), {{
+    const tsChart = new Chart(document.getElementById('tsChart'), {{
       type: 'line',
       data: {{
         labels: PAYLOAD.timeseries.map(d => d.ano_mes),
@@ -802,7 +844,7 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       }}
     }});
 
-    new Chart(document.getElementById('sectorChart'), {{
+    const sectorChart = new Chart(document.getElementById('sectorChart'), {{
       type: 'bar',
       data: {{
         labels: Object.keys(PAYLOAD.setores_m3s),
@@ -823,6 +865,54 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
         }}
       }}
     }});
+
+    let currentTheme = localStorage.getItem('hidroh3_theme') || 'dark';
+    function applyTheme(theme) {{
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('hidroh3_theme', theme);
+      const isDark = theme === 'dark';
+      document.getElementById('theme-toggle').textContent = isDark ? 'Tema: Escuro' : 'Tema: Claro';
+
+      if (isDark) {{
+        if (map.hasLayer(esriLight)) map.removeLayer(esriLight);
+        if (!map.hasLayer(esriDark) && !map.hasLayer(osmBase) && !map.hasLayer(esriSat)) esriDark.addTo(map);
+      }} else {{
+        if (map.hasLayer(esriDark)) map.removeLayer(esriDark);
+        if (!map.hasLayer(esriLight) && !map.hasLayer(osmBase) && !map.hasLayer(esriSat)) esriLight.addTo(map);
+      }}
+
+      geoLayer.setStyle(f => ({{
+        fillColor: colorFor(f.properties[currentMetric], currentMetric),
+        fillOpacity: isDark ? 0.78 : 0.82,
+        color: isDark ? '#141517' : '#ffffff',
+        weight: 0.25
+      }}));
+
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.08)';
+      const tickColor = isDark ? '#767d87' : '#6c737d';
+      const labelColor = isDark ? '#eceef0' : '#141517';
+      const legendColor = isDark ? '#a9afb8' : '#4b525c';
+
+      tsChart.options.plugins.legend.labels.color = legendColor;
+      tsChart.options.scales.x.ticks.color = tickColor;
+      tsChart.options.scales.y.grid.color = gridColor;
+      tsChart.update();
+
+      sectorChart.options.scales.x.ticks.color = tickColor;
+      sectorChart.options.scales.x.grid.color = gridColor;
+      sectorChart.options.scales.y.ticks.color = labelColor;
+      sectorChart.data.datasets[0].backgroundColor = isDark
+        ? ['#d98a3c', '#525760', '#3d9a8b', '#525760', '#525760', '#525760']
+        : ['#c26d1f', '#9ca3af', '#0f766e', '#9ca3af', '#9ca3af', '#9ca3af'];
+      sectorChart.update();
+    }}
+
+    function toggleTheme() {{
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    }}
+
+    applyTheme(currentTheme);
   </script>
 </body>
 </html>
