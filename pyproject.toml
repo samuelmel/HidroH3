@@ -20,12 +20,16 @@ dependencies = [
 [project.optional-dependencies]
 dagster = [
     "dagster>=1.13.0",
+    "dagster-webserver>=1.13.0",
     "dagster-dbt[dbt-core]>=0.26.0",
 ]
 dev = [
     "pytest>=8.3.0",
     "ruff>=0.9.0",
 ]
+
+[project.scripts]
+hidroh3 = "hidroh3.cli:main"
 
 [build-system]
 requires = ["hatchling"]

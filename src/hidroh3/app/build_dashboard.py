@@ -324,10 +324,29 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
     let currentMetric = 'iech';
 
     const map = L.map('map', {{ preferCanvas: true }}).setView([-13.5, -43.5], 6);
-    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/dark_all/{{z}}/{{x}}/{{y}}{{r}}.png', {{
-      attribution: '&copy; OpenStreetMap &copy; CARTO | HidroH3 (ANA/INMET)',
-      maxZoom: 14
-    }}).addTo(map);
+    const esriDark = L.layerGroup([
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+        attribution: '&copy; Esri | HidroH3 (ANA/INMET)',
+        maxZoom: 16
+      }}),
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+        maxZoom: 16,
+        opacity: 0.75
+      }})
+    ]).addTo(map);
+    const osmBase = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+      attribution: '&copy; OpenStreetMap | HidroH3 (ANA/INMET)',
+      maxZoom: 18
+    }});
+    const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+      attribution: '&copy; Esri World Imagery | HidroH3',
+      maxZoom: 17
+    }});
+    L.control.layers({{
+      'Escuro (Esri Dark Gray)': esriDark,
+      'OpenStreetMap': osmBase,
+      'Satélite (Esri)': esriSat
+    }}, null, {{ position: 'topright' }}).addTo(map);
 
     function colorFor(val, metric) {{
       if (metric === 'iech') {{
