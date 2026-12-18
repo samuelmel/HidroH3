@@ -26,7 +26,11 @@ ingest-ana:
 ingest-inmet:
 	$(UV) run python -m hidroh3.ingest.inmet_parser
 
+build-silver:
+	$(UV) run python -m hidroh3.spatial.h3_bridges
+
 build-pilot:
+	$(UV) run python -m hidroh3.spatial.h3_bridges
 	$(DBT) seed
 	$(DBT) run
 
