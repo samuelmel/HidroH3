@@ -40,7 +40,7 @@ Evita superestimações de demanda e separa escassez agregada de disputa entre s
 ### 5. 🗺️ Exportação GeoParquet Hilbert e Observatório Interativo
 Entrega arquivos prontos para QGIS/BI e um painel HTML autônomo em tela cheia que explica cada indicador ao usuário.
 - [export_gold.py](src/hidroh3/spatial/export_gold.py) exporta 5 arquivos Parquet/GeoParquet Zstd em **Res 7** e **Res 6** ordenados por `ST_Hilbert`.
-- [build_dashboard.py](src/hidroh3/app/build_dashboard.py) gera um observatório de 3 colunas com mapa **Leaflet** (Esri Light Gray sem API key, OpenStreetMap e Satélite), legenda dinâmica, inspetor de hexágono e navegação direta para hotspots.
+- [build_dashboard.py](src/hidroh3/app/build_dashboard.py) gera um observatório de 3 colunas em tema escuro grafite com mapa **Leaflet** (Esri Dark Gray sem API key, OpenStreetMap e Satélite), legenda dinâmica, inspetor de hexágono e navegação direta para hotspots.
 
 ### 6. ⚙️ Orquestração Dagster 1.13 e Escala Nacional em Lotes
 Permite backfills cirúrgicos e expansão controlada do piloto do São Francisco para o Brasil inteiro.
@@ -76,7 +76,7 @@ Todos os resultados abaixo foram extraídos do piloto real na **Região Hidrogr�
 
 <img src="img/04_painel_interativo.png" alt="Observatório interativo HidroH3 exibindo mapa H3 da bacia do São Francisco, seletor de métricas, inspetor de célula e gráficos" width="840">
 
-<p><em>Observatório HidroH3 em tela cheia (1600×920): seletor didático de camadas (IECH, ICQ, Z-3m) e hotspots à esquerda, 16.821 hexágonos H3 Res 6 sobre Esri Light Gray ao centro, KPIs e gráficos de 24 meses à direita.</em></p>
+<p><em>Observatório HidroH3 em tema escuro grafite (1600×920): seletor didático de camadas (IECH, ICQ, Z-3m) e hotspots à esquerda, 16.821 hexágonos H3 Res 6 sobre Esri Dark Gray ao centro, KPIs e gráficos de 24 meses à direita.</em></p>
 
 </div>
 

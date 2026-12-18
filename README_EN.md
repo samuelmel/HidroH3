@@ -40,7 +40,7 @@ Prevents demand overestimation and separates aggregate scarcity from intersector
 ### 5. 🗺️ Hilbert GeoParquet Export and Interactive Observatory
 Produces QGIS/BI-ready files and a self-contained full-width HTML observatory that explains every metric inline.
 - [export_gold.py](src/hidroh3/spatial/export_gold.py) writes 5 Zstd Parquet/GeoParquet outputs in **Res 7** and **Res 6** sorted by `ST_Hilbert`.
-- [build_dashboard.py](src/hidroh3/app/build_dashboard.py) generates a 3-column observatory with a **Leaflet** map (keyless Esri Light Gray, OpenStreetMap, and Satellite), dynamic legend, live hexagon inspector, and click-to-fly hotspot navigation.
+- [build_dashboard.py](src/hidroh3/app/build_dashboard.py) generates a 3-column dark-graphite observatory with a **Leaflet** map (keyless Esri Dark Gray, OpenStreetMap, and Satellite), dynamic legend, live hexagon inspector, and click-to-fly hotspot navigation.
 
 ### 6. ⚙️ Dagster 1.13 Orchestration and National Batch Scaling
 Supports surgical backfills and memory-safe expansion from the São Francisco pilot to all 12 Brazilian basins.
@@ -76,7 +76,7 @@ All figures below come from the real **São Francisco Hydrographic Region** pilo
 
 <img src="img/04_painel_interativo.png" alt="Interactive HidroH3 observatory showing the São Francisco H3 map, metric selector, cell inspector, and charts" width="840">
 
-<p><em>Full-width HidroH3 observatory (1600×920): metric explanations and hotspot navigator on the left, 16,821 H3 Res 6 hexagons over Esri Light Gray in the center, executive KPIs and 24-month charts on the right.</em></p>
+<p><em>Dark-graphite HidroH3 observatory (1600×920): metric explanations and hotspot navigator on the left, 16,821 H3 Res 6 hexagons over Esri Dark Gray in the center, executive KPIs and 24-month charts on the right.</em></p>
 
 </div>
 

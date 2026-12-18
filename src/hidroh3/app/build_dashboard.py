@@ -67,8 +67,8 @@ def _query_dashboard_payload() -> dict[str, Any]:
         for slug, label, desc, center_lat, center_lon, zoom, lat_lo, lat_hi, lon_lo, lon_hi in (
             (
                 "urucuia",
-                "Oeste Baiano / Aquífero Urucuia",
-                "Fronteira agrícola irrigada com forte migração para poços (3,3× mais poços que captações superficiais).",
+                "Oeste Baiano (Aquífero Urucuia)",
+                "Fronteira irrigada com 3,3× mais poços subterrâneos que captações superficiais.",
                 -12.5,
                 -45.35,
                 8,
@@ -79,8 +79,8 @@ def _query_dashboard_payload() -> dict[str, Any]:
             ),
             (
                 "verde_grande",
-                "Norte de Minas / Verde Grande",
-                "Semiárido mineiro com maior pico de estresse (IECH 78,1) e intensa exploração subterrânea.",
+                "Norte de Minas (Verde Grande)",
+                "Semiárido mineiro com maior pico de estresse da bacia (IECH 78,1) e forte uso de poços.",
                 -15.8,
                 -43.35,
                 8,
@@ -91,8 +91,8 @@ def _query_dashboard_payload() -> dict[str, Any]:
             ),
             (
                 "submedio",
-                "Submédio São Francisco (Petrolina/Juazeiro)",
-                "Polo de fruticultura irrigada com maior concentração de outorgas superficiais e maior IECH médio.",
+                "Submédio (Petrolina / Juazeiro)",
+                "Polo de fruticultura irrigada com maior densidade de outorgas superficiais.",
                 -9.4,
                 -40.5,
                 9,
@@ -198,7 +198,7 @@ def _query_dashboard_payload() -> dict[str, Any]:
 
 
 def build_dashboard_html(output_path: Path | None = None) -> Path:
-    """Gera o painel HTML interativo em tela cheia (3 colunas) na camada Gold."""
+    """Gera o painel HTML escuro em grafite neutro (3 colunas tela cheia) na camada Gold."""
     dirs = ensure_lakehouse_dirs()
     out = output_path or (dirs["gold"] / "hidroh3_sao_francisco_dashboard.html")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -206,58 +206,58 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
     payload = _query_dashboard_payload()
     k = payload["kpis"]
 
-    hotspot_buttons_html = "\n".join(
-        f"""
-        <button class="hotspot-btn" onclick="flyToHotspot({h['lat']}, {h['lon']}, {h['zoom']}, '{h['slug']}')" id="hs-{h['slug']}">
-          <div class="hs-top">
-            <span class="hs-name">{h['nome']}</span>
-            <span class="hs-badge">Pico {h['iech_pico']:.1f}</span>
-          </div>
-          <div class="hs-desc">{h['desc']}</div>
-          <div class="hs-meta">
-            <span>Sup: <b>{h['n_sup']:,}</b></span>
-            <span>Poços: <b>{h['n_sub']:,}</b></span>
-            <span>Irrig: <b>{h['q_irrig_m3s']:.1f} m³/s</b></span>
-          </div>
-        </button>
-        """.replace(",", ".")
-        for h in payload["hotspots"]
-    )
-
     def _fmt_int(v: int) -> str:
         return f"{v:,}".replace(",", ".")
+
+    hotspot_buttons_html = "\n".join(
+        f"""
+        <button class="hotspot-item" onclick="flyToHotspot({h['lat']}, {h['lon']}, {h['zoom']}, '{h['slug']}')" id="hs-{h['slug']}">
+          <div class="hs-row">
+            <span class="hs-name">{h['nome']}</span>
+            <span class="hs-peak">Pico {h['iech_pico']:.1f}</span>
+          </div>
+          <p class="hs-desc">{h['desc']}</p>
+          <div class="hs-stats">
+            <span>Sup. <b>{_fmt_int(h['n_sup'])}</b></span>
+            <span>Poços <b>{_fmt_int(h['n_sub'])}</b></span>
+            <span>Irrig. <b>{h['q_irrig_m3s']:.1f} m³/s</b></span>
+          </div>
+        </button>
+        """
+        for h in payload["hotspots"]
+    )
 
     html = f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HidroH3 — Observatório Geoespacial Dual-Index (São Francisco)</title>
+  <title>HidroH3 — Estresse e Competição Hídrica (São Francisco)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {{
-      --paper: #f7f8fa;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --line: #e2e8f0;
-      --line-strong: #cbd5e1;
-      --ink-1: #0f172a;
-      --ink-2: #334155;
-      --ink-3: #64748b;
-      --ink-4: #94a3b8;
-      --accent: #0f766e;
-      --accent-soft: #f0fdfa;
-      --accent-border: #14b8a6;
-      --warn: #ea580c;
-      --crit: #b91c1c;
-      --crit-bg: #fef2f2;
+      --basalt: #141517;
+      --surface: #1b1d20;
+      --elevated: #23262a;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --ink-1: #eceef0;
+      --ink-2: #a9afb8;
+      --ink-3: #767d87;
+      --ochre: #d98a3c;
+      --ochre-soft: rgba(217, 138, 60, 0.12);
+      --teal: #3d9a8b;
+      --crimson: #d05353;
     }}
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     body {{
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--paper);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--basalt);
       color: var(--ink-1);
       width: 100vw;
       height: 100vh;
@@ -265,186 +265,257 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       display: flex;
       flex-direction: column;
       font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
     }}
     header {{
       width: 100%;
-      padding: 10px 20px;
+      padding: 12px 20px;
       background: var(--surface);
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--hairline);
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       gap: 16px;
       flex-shrink: 0;
     }}
-    .brand {{ display: flex; align-items: center; gap: 10px; }}
-    .brand-dot {{
-      width: 10px; height: 10px; border-radius: 3px;
-      background: var(--accent);
+    header h1 {{
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-1);
     }}
-    header h1 {{ font-size: 1.02rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-1); }}
-    header .sub {{ font-size: 0.77rem; color: var(--ink-3); margin-top: 1px; }}
-    .header-pills {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }}
-    .pill {{
-      font-size: 0.74rem; color: var(--ink-2);
-      background: var(--paper);
-      border: 1px solid var(--line);
-      padding: 4px 10px; border-radius: 6px;
+    header .sub {{
+      font-size: 0.78rem;
+      color: var(--ink-3);
+      margin-left: 10px;
+      font-weight: 400;
     }}
-    .pill strong {{ color: var(--ink-1); }}
+    .header-meta {{
+      display: flex;
+      gap: 18px;
+      font-size: 0.76rem;
+      color: var(--ink-2);
+    }}
+    .header-meta b {{
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      color: var(--ink-1);
+    }}
 
     .observatory {{
       flex: 1;
       width: 100%;
       display: grid;
-      grid-template-columns: 308px 1fr 396px;
+      grid-template-columns: 312px 1fr 404px;
       min-height: 0;
     }}
     .rail {{
       background: var(--surface);
       overflow-y: auto;
-      padding: 14px 16px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 18px;
     }}
-    .rail-left {{ border-right: 1px solid var(--line); }}
-    .rail-right {{ border-left: 1px solid var(--line); }}
+    .rail-left {{ border-right: 1px solid var(--hairline); }}
+    .rail-right {{ border-left: 1px solid var(--hairline); }}
 
-    .section-title {{
-      font-size: 0.69rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--ink-3);
+    .group-heading {{
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-1);
       margin-bottom: 8px;
     }}
+    .group-sub {{
+      font-size: 0.73rem;
+      color: var(--ink-3);
+      margin-top: -4px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }}
 
-    .metric-list {{ display: flex; flex-direction: column; gap: 8px; }}
+    /* Seletor de camadas */
+    .metric-list {{ display: flex; flex-direction: column; gap: 6px; }}
     .metric-btn {{
       width: 100%;
       text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
+      background: transparent;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
       padding: 10px 12px;
       color: var(--ink-1);
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
     }}
-    .metric-btn:hover {{ background: var(--paper); border-color: var(--line-strong); }}
+    .metric-btn:hover {{ background: var(--elevated); border-color: var(--hairline-strong); }}
     .metric-btn.active {{
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      box-shadow: inset 3px 0 0 var(--accent);
+      background: var(--elevated);
+      border-color: var(--ochre);
+      box-shadow: inset 3px 0 0 var(--ochre);
     }}
-    .metric-btn .m-title {{ font-size: 0.84rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; }}
-    .metric-btn .m-tag {{ font-size: 0.68rem; color: var(--accent); font-weight: 600; white-space: nowrap; }}
-    .metric-btn .m-help {{ font-size: 0.74rem; color: var(--ink-2); margin-top: 4px; line-height: 1.4; }}
+    .m-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }}
+    .m-title {{ font-size: 0.84rem; font-weight: 600; }}
+    .m-unit {{
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.7rem;
+      color: var(--ochre);
+    }}
+    .m-desc {{
+      font-size: 0.74rem;
+      color: var(--ink-2);
+      margin-top: 4px;
+      line-height: 1.42;
+    }}
 
+    /* Inspetor de hexágono */
     .inspector {{
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 11px 12px;
+      background: var(--basalt);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 12px;
     }}
-    .insp-id {{ font-family: ui-monospace, Consolas, monospace; font-size: 0.74rem; color: var(--accent); font-weight: 600; }}
-    .insp-grid {{
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+    .insp-code {{
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--ink-2);
     }}
-    .insp-stat {{ background: var(--surface); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); }}
-    .insp-stat .l {{ font-size: 0.65rem; color: var(--ink-3); text-transform: uppercase; font-weight: 600; }}
-    .insp-stat .v {{ font-size: 0.95rem; font-weight: 700; margin-top: 2px; color: var(--ink-1); }}
-    .insp-note {{ font-size: 0.73rem; color: var(--ink-2); margin-top: 8px; line-height: 1.4; }}
+    .insp-row {{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+    }}
+    .insp-k {{ font-size: 0.7rem; color: var(--ink-3); }}
+    .insp-v {{
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--ink-1);
+      margin-top: 2px;
+    }}
+    .insp-note {{
+      font-size: 0.73rem;
+      color: var(--ink-2);
+      margin-top: 10px;
+      line-height: 1.42;
+    }}
 
-    .hotspot-list {{ display: flex; flex-direction: column; gap: 8px; }}
-    .hotspot-btn {{
+    /* Hotspots */
+    .hotspot-list {{ display: flex; flex-direction: column; gap: 6px; }}
+    .hotspot-item {{
       width: 100%;
       text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
+      background: transparent;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
       padding: 10px 11px;
       color: var(--ink-1);
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
     }}
-    .hotspot-btn:hover, .hotspot-btn.active {{
-      background: var(--paper);
-      border-color: var(--accent-border);
+    .hotspot-item:hover, .hotspot-item.active {{
+      background: var(--elevated);
+      border-color: var(--hairline-strong);
     }}
-    .hs-top {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; }}
-    .hs-name {{ font-size: 0.8rem; font-weight: 600; color: var(--ink-1); }}
-    .hs-badge {{
-      font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
-      background: var(--crit-bg); color: var(--crit); border: 1px solid #fecaca; white-space: nowrap;
+    .hs-row {{ display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }}
+    .hs-name {{ font-size: 0.8rem; font-weight: 600; }}
+    .hs-peak {{
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.7rem;
+      color: var(--crimson);
+      font-weight: 500;
     }}
-    .hs-desc {{ font-size: 0.72rem; color: var(--ink-3); margin-top: 4px; line-height: 1.35; }}
-    .hs-meta {{ display: flex; gap: 10px; margin-top: 6px; font-size: 0.7rem; color: var(--ink-2); }}
+    .hs-desc {{ font-size: 0.72rem; color: var(--ink-3); margin-top: 4px; line-height: 1.38; }}
+    .hs-stats {{
+      display: flex;
+      gap: 12px;
+      margin-top: 7px;
+      font-size: 0.71rem;
+      color: var(--ink-2);
+    }}
+    .hs-stats b {{
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 500;
+      color: var(--ink-1);
+    }}
     .reset-btn {{
       width: 100%;
-      background: var(--paper);
-      border: 1px dashed var(--line-strong);
+      background: transparent;
+      border: 1px dashed var(--hairline-strong);
       color: var(--ink-2);
-      padding: 6px; border-radius: 6px; font-size: 0.75rem; font-weight: 500; cursor: pointer;
+      padding: 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
     }}
-    .reset-btn:hover {{ color: var(--accent); border-color: var(--accent); }}
+    .reset-btn:hover {{ color: var(--ink-1); border-color: var(--ochre); }}
 
+    /* Mapa central */
     .map-stage {{ position: relative; width: 100%; height: 100%; min-height: 520px; }}
-    #map {{ width: 100%; height: 100%; background: #e5e7eb; }}
+    #map {{ width: 100%; height: 100%; background: #1e2022; }}
     .map-legend {{
       position: absolute;
       bottom: 20px;
       left: 16px;
       z-index: 600;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(20, 21, 23, 0.92);
       backdrop-filter: blur(8px);
-      border: 1px solid var(--line-strong);
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
       padding: 10px 12px;
-      min-width: 225px;
-      pointer-events: auto;
+      min-width: 224px;
     }}
-    .legend-title {{ font-size: 0.76rem; font-weight: 700; color: var(--ink-1); }}
-    .legend-sub {{ font-size: 0.68rem; color: var(--ink-3); margin-top: 2px; margin-bottom: 8px; }}
+    .legend-title {{ font-size: 0.76rem; font-weight: 600; color: var(--ink-1); }}
+    .legend-sub {{ font-size: 0.69rem; color: var(--ink-3); margin-top: 2px; margin-bottom: 8px; }}
     .legend-items {{ display: flex; flex-direction: column; gap: 4px; }}
     .legend-row {{ display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--ink-2); }}
-    .swatch {{ width: 14px; height: 10px; border-radius: 2px; border: 1px solid rgba(15, 23, 42, 0.12); flex-shrink: 0; }}
+    .swatch {{ width: 14px; height: 10px; border-radius: 2px; flex-shrink: 0; }}
 
-    .kpi-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }}
-    .kpi-card {{
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 8px;
+    /* Coluna direita: métricas limpas + gráficos */
+    .kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }}
+    .kpi-box {{
+      background: var(--basalt);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
       padding: 10px 12px;
     }}
-    .kpi-card .k-label {{ font-size: 0.67rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }}
-    .kpi-card .k-val {{ font-size: 1.25rem; font-weight: 700; margin-top: 3px; color: var(--ink-1); }}
-    .kpi-card .k-sub {{ font-size: 0.7rem; color: var(--ink-3); margin-top: 2px; }}
-
-    .chart-card {{
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 12px;
+    .kpi-label {{ font-size: 0.72rem; color: var(--ink-3); }}
+    .kpi-val {{
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--ink-1);
+      margin-top: 4px;
     }}
-    .chart-card h3 {{ font-size: 0.82rem; font-weight: 700; color: var(--ink-1); margin-bottom: 2px; }}
-    .chart-card .c-help {{ font-size: 0.72rem; color: var(--ink-3); margin-bottom: 10px; line-height: 1.35; }}
+    .kpi-sub {{ font-size: 0.7rem; color: var(--ink-3); margin-top: 3px; }}
+
+    .chart-block {{
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+    }}
+    .chart-block h3 {{ font-size: 0.82rem; font-weight: 600; color: var(--ink-1); }}
+    .chart-block .c-help {{ font-size: 0.72rem; color: var(--ink-3); margin-top: 2px; margin-bottom: 10px; line-height: 1.38; }}
 
     details.guide {{
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 12px;
       font-size: 0.74rem;
       color: var(--ink-2);
-      line-height: 1.45;
+      line-height: 1.48;
     }}
     details.guide summary {{
       cursor: pointer;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--ochre);
       list-style: none;
     }}
     details.guide ul {{ margin-top: 8px; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }}
@@ -458,115 +529,109 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
 </head>
 <body>
   <header>
-    <div class="brand">
-      <div class="brand-dot"></div>
-      <div>
-        <h1>HidroH3 — Observatório de Estresse e Competição Hídrica</h1>
-        <div class="sub">Região Hidrográfica do São Francisco · Dual-Index (Otto Pfafstetter ANA BHO 2017 5K + Uber H3 Res 7/6)</div>
-      </div>
+    <div>
+      <h1>HidroH3<span class="sub">Estresse e competição hídrica na Região Hidrográfica do São Francisco</span></h1>
     </div>
-    <div class="header-pills">
-      <span class="pill">Malha analítica: <strong>{_fmt_int(k['n_hex_r7'])}</strong> cél. H3 R7</span>
-      <span class="pill">Outorgas ativas: <strong>{_fmt_int(k['n_outorgas_sup'] + k['n_outorgas_sub'])}</strong></span>
-      <span class="pill">INMET 2017–2026: <strong>50,18M</strong> obs. horárias</span>
+    <div class="header-meta">
+      <span>Malha H3 R7 <b>{_fmt_int(k['n_hex_r7'])}</b></span>
+      <span>Outorgas ativas <b>{_fmt_int(k['n_outorgas_sup'] + k['n_outorgas_sub'])}</b></span>
+      <span>INMET 2017–2026 <b>50,18M</b></span>
     </div>
   </header>
 
   <div class="observatory">
-    <!-- Coluna Esquerda: Controles didáticos + Hotspots + Inspetor -->
     <aside class="rail rail-left">
-      <div>
-        <div class="section-title">1. Escolha o Indicador no Mapa</div>
+      <section>
+        <div class="group-heading">Indicador exibido no mapa</div>
         <div class="metric-list">
           <button id="btn-iech" class="metric-btn active" onclick="setMetric('iech')">
-            <div class="m-title"><span>IECH — Estresse Composto</span><span class="m-tag">0 a 100</span></div>
-            <div class="m-help">Combina rede fluvial (35% ICQ), competição setorial/poços (25%), seca INMET (25%) e vulnerabilidade ISH (15%).</div>
+            <div class="m-head"><span class="m-title">IECH composto</span><span class="m-unit">0–100</span></div>
+            <div class="m-desc">Combina rede fluvial (35% ICQ), competição setorial e poços (25%), seca INMET (25%) e vulnerabilidade ISH (15%).</div>
           </button>
           <button id="btn-icq" class="metric-btn" onclick="setMetric('icq')">
-            <div class="m-title"><span>ICQ — Comprometimento da Rede</span><span class="m-tag">Demanda / Q95%</span></div>
-            <div class="m-help">Razão entre a vazão acumulada de montante (CNARH) e a disponibilidade Q95% da ANA. Mostra os rios sobrecarregados.</div>
+            <div class="m-head"><span class="m-title">Comprometimento (ICQ)</span><span class="m-unit">Q / Q95%</span></div>
+            <div class="m-desc">Razão entre a demanda acumulada de montante (CNARH) e a vazão Q95% da ANA. Destaca os rios mais pressionados.</div>
           </button>
           <button id="btn-z3m" class="metric-btn" onclick="setMetric('z3m')">
-            <div class="m-title"><span>Anomalia Pluviométrica (Z-3m)</span><span class="m-tag">SPI-3 proxy</span></div>
-            <div class="m-help">Desvio da chuva trimestral em relação à média histórica INMET (IDW k=5). Valores negativos indicam déficit hídrico.</div>
+            <div class="m-head"><span class="m-title">Anomalia de chuva</span><span class="m-unit">Z-3m</span></div>
+            <div class="m-desc">Desvio da precipitação trimestral frente à média histórica do INMET (IDW k=5). Valores negativos indicam seca.</div>
           </button>
         </div>
-      </div>
+      </section>
 
-      <div>
-        <div class="section-title">2. Inspetor de Hexágono (Passe ou Clique)</div>
-        <div class="inspector" id="inspector">
-          <div class="insp-id" id="insp-id">Passe o mouse em um hexágono do mapa</div>
-          <div class="insp-grid">
-            <div class="insp-stat"><div class="l">IECH</div><div class="v" id="insp-iech">--</div></div>
-            <div class="insp-stat"><div class="l">ICQ</div><div class="v" id="insp-icq">--</div></div>
-            <div class="insp-stat"><div class="l">Z-3m</div><div class="v" id="insp-z3m">--</div></div>
+      <section>
+        <div class="group-heading">Inspetor de célula</div>
+        <div class="inspector">
+          <div class="insp-code" id="insp-id">Passe o mouse ou clique em um hexágono</div>
+          <div class="insp-row">
+            <div><div class="insp-k">IECH</div><div class="insp-v" id="insp-iech">--</div></div>
+            <div><div class="insp-k">ICQ</div><div class="insp-v" id="insp-icq">--</div></div>
+            <div><div class="insp-k">Z-3m</div><div class="insp-v" id="insp-z3m">--</div></div>
           </div>
-          <div class="insp-note" id="insp-note">Cada célula H3 R6 (~36 km²) agrega as microbacias da BHO 2017 5K ponderadas por área em Albers Equal Area.</div>
+          <div class="insp-note" id="insp-note">Cada hexágono H3 R6 (~36 km²) agrega microbacias da BHO 2017 5K ponderadas por área em Albers Equal Area.</div>
         </div>
-      </div>
+      </section>
 
-      <div>
-        <div class="section-title">3. Navegar para Hotspots Críticos</div>
+      <section>
+        <div class="group-heading">Hotspots monitorados</div>
+        <p class="group-sub">Clique em uma região para aproximar o mapa e inspecionar os hexágonos locais.</p>
         <div class="hotspot-list">
           {hotspot_buttons_html}
-          <button class="reset-btn" onclick="resetView()">↺ Ver bacia do São Francisco inteira</button>
+          <button class="reset-btn" onclick="resetView()">Voltar para a bacia inteira</button>
         </div>
-      </div>
+      </section>
     </aside>
 
-    <!-- Coluna Central: Mapa Tela Cheia -->
     <main class="map-stage">
       <div id="map"></div>
       <div class="map-legend" id="map-legend"></div>
     </main>
 
-    <!-- Coluna Direita: KPIs + Gráficos + Guia Metodológico -->
     <aside class="rail rail-right">
-      <div>
-        <div class="section-title">Resumo Executivo da Bacia (12 meses)</div>
+      <section>
+        <div class="group-heading">Resumo da bacia (últimos 12 meses)</div>
         <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="k-label">IECH Médio / Pico</div>
-            <div class="k-val">{k['iech_medio']:.1f} <span style="font-size:0.85rem;color:#b91c1c">/ {k['iech_pico']:.1f}</span></div>
-            <div class="k-sub">{_fmt_int(k['hex_alto_estresse'])} cél. em alto estresse (≥50)</div>
+          <div class="kpi-box">
+            <div class="kpi-label">IECH médio / pico</div>
+            <div class="kpi-val">{k['iech_medio']:.1f} <span style="font-size:0.85rem;color:#d05353">/ {k['iech_pico']:.1f}</span></div>
+            <div class="kpi-sub">{_fmt_int(k['hex_alto_estresse'])} cél. com IECH ≥ 50</div>
           </div>
-          <div class="kpi-card">
-            <div class="k-label">Conflito Urbano × Agro</div>
-            <div class="k-val">{_fmt_int(k['hex_conflito_urb_agro'])}</div>
-            <div class="k-sub">Hexágonos com abast. público + irrigação</div>
+          <div class="kpi-box">
+            <div class="kpi-label">Conflito urbano × agro</div>
+            <div class="kpi-val">{_fmt_int(k['hex_conflito_urb_agro'])}</div>
+            <div class="kpi-sub">Hexágonos com abast. + irrigação</div>
           </div>
-          <div class="kpi-card">
-            <div class="k-label">Outorgas Superficiais</div>
-            <div class="k-val">{_fmt_int(k['n_outorgas_sup'])}</div>
-            <div class="k-sub">Captações ativas (CNARH Fed + Est)</div>
+          <div class="kpi-box">
+            <div class="kpi-label">Outorgas superficiais</div>
+            <div class="kpi-val">{_fmt_int(k['n_outorgas_sup'])}</div>
+            <div class="kpi-sub">CNARH federal e estadual</div>
           </div>
-          <div class="kpi-card">
-            <div class="k-label">Poços Subterrâneos</div>
-            <div class="k-val">{_fmt_int(k['n_outorgas_sub'])}</div>
-            <div class="k-sub">Dist. média INMET: {k['dist_media_inmet_km']:.1f} km</div>
+          <div class="kpi-box">
+            <div class="kpi-label">Poços subterrâneos</div>
+            <div class="kpi-val">{_fmt_int(k['n_outorgas_sub'])}</div>
+            <div class="kpi-sub">Dist. média INMET: {k['dist_media_inmet_km']:.1f} km</div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="chart-card">
-        <h3>Evolução Mensal — Estresse (IECH) vs. Chuva (Z-3m)</h3>
-        <div class="c-help">Últimos 24 meses na bacia. Quedas em Z-3m (azul) elevam o estresse composto (laranja).</div>
+      <section class="chart-block">
+        <h3>Evolução mensal: IECH e chuva trimestral</h3>
+        <div class="c-help">Últimos 24 meses na bacia. Quedas em Z-3m (verde-petróleo) elevam o estresse composto (âmbar).</div>
         <canvas id="tsChart" height="135"></canvas>
-      </div>
+      </section>
 
-      <div class="chart-card">
-        <h3>Demanda Consuntiva Outorgada por Macrosetor</h3>
-        <div class="c-help">Vazão contínua equivalente (m³/s) corrigida por horas/dia e dias/mês de operação.</div>
+      <section class="chart-block">
+        <h3>Demanda consuntiva por macrosetor</h3>
+        <div class="c-help">Vazão contínua equivalente (m³/s) ajustada por horas/dia e dias/mês declarados.</div>
         <canvas id="sectorChart" height="135"></canvas>
-      </div>
+      </section>
 
       <details class="guide">
-        <summary>▸ Como interpretar os dados (Metodologia e Ressalvas)</summary>
+        <summary>Metodologia e ressalvas dos dados</summary>
         <ul>
-          <li><b>Dual-Index (Otto + H3):</b> a água escoa na rede ottocodificada da ANA (BHO 2017 5K) via DAG O(N) e é projetada para H3 por tabela-ponte de áreas (Albers Equal Area).</li>
-          <li><b>Vazão Real Mensal:</b> evita superestimação de 1,8× ao aplicar horas/dia e dias/mês de bombeamento declarados no CNARH.</li>
-          <li><b>Ressalva Hidrológica:</b> CNARH representa teto legal outorgado/declarado, não medição hidrométrica em campo.</li>
+          <li><b>Dual-Index (Otto + H3):</b> o escoamento é propagado na rede ottocodificada (BHO 2017 5K) em O(N) e projetado para H3 por tabela-ponte de áreas.</li>
+          <li><b>Vazão equivalente:</b> aplica regime de bombeamento mensal para evitar superestimação de 1,8×.</li>
+          <li><b>Ressalva:</b> o CNARH reflete o teto legal outorgado/declarado, não vazão hidrometrada em campo.</li>
         </ul>
       </details>
     </aside>
@@ -578,53 +643,53 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
 
     const LEGENDS = {{
       iech: {{
-        title: 'IECH — Estresse Composto (0–100)',
-        sub: '35% ICQ + 25% Competição + 25% Clima + 15% ISH',
+        title: 'IECH composto (0–100)',
+        sub: '35% ICQ, 25% competição, 25% clima, 15% ISH',
         items: [
-          ['#b91c1c', '≥ 60 — Crítico'],
-          ['#ea580c', '45 – 60 — Alto estresse'],
-          ['#f59e0b', '30 – 45 — Atenção'],
-          ['#0f766e', '18 – 30 — Moderado'],
-          ['#5eead4', '< 18 — Confortável']
+          ['#c43c3c', '≥ 60 — Crítico'],
+          ['#d96b38', '45 – 60 — Alto estresse'],
+          ['#d4a03c', '30 – 45 — Atenção'],
+          ['#4d8b6f', '18 – 30 — Moderado'],
+          ['#2d6a6a', '< 18 — Confortável']
         ]
       }},
       icq: {{
-        title: 'ICQ — Comprometimento da Rede',
+        title: 'Comprometimento da rede (ICQ)',
         sub: 'Demanda acumulada de montante / Q95% ANA',
         items: [
-          ['#b91c1c', '≥ 0,80 — Crítico / saturado'],
-          ['#ea580c', '0,50 – 0,80 — Muito preocupante'],
-          ['#f59e0b', '0,20 – 0,50 — Atenção'],
-          ['#0f766e', '> 0,00 – 0,20 — Baixo comprometimento'],
-          ['#cbd5e1', '0,00 — Sem trecho Q95 avaliado / zero']
+          ['#c43c3c', '≥ 0,80 — Crítico / saturado'],
+          ['#d96b38', '0,50 – 0,80 — Muito preocupante'],
+          ['#d4a03c', '0,20 – 0,50 — Atenção'],
+          ['#3d9a8b', '> 0,00 – 0,20 — Baixo'],
+          ['#2a2d32', '0,00 — Sem trecho Q95 / zero']
         ]
       }},
       z3m: {{
-        title: 'Anomalia Pluviométrica (Z-3m)',
-        sub: 'Desvios-padrão em relação à climatologia INMET',
+        title: 'Anomalia pluviométrica (Z-3m)',
+        sub: 'Desvios-padrão frente à climatologia INMET',
         items: [
-          ['#b91c1c', '≤ -1,5 — Seca severa'],
-          ['#ea580c', '-1,5 a -0,8 — Seca moderada'],
-          ['#f59e0b', '-0,8 a -0,2 — Abaixo da média'],
-          ['#99f6e4', '-0,2 a +0,5 — Normal'],
-          ['#0f766e', '> +0,5 — Acima da média']
+          ['#c43c3c', '≤ -1,5 — Seca severa'],
+          ['#d96b38', '-1,5 a -0,8 — Seca moderada'],
+          ['#d4a03c', '-0,8 a -0,2 — Abaixo da média'],
+          ['#4d8b6f', '-0,2 a +0,5 — Normal'],
+          ['#2d6a6a', '> +0,5 — Acima da média']
         ]
       }}
     }};
 
     const map = L.map('map', {{ preferCanvas: true }}).setView([-13.5, -43.5], 6);
-    const esriLight = L.layerGroup([
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+    const esriDark = L.layerGroup([
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
         attribution: '&copy; Esri | HidroH3 (ANA/INMET)',
         maxZoom: 16
       }}),
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
         maxZoom: 16,
-        opacity: 0.85
+        opacity: 0.72
       }})
     ]).addTo(map);
     const osmBase = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
-      attribution: '&copy; OpenStreetMap | HidroH3 (ANA/INMET)',
+      attribution: '&copy; OpenStreetMap | HidroH3',
       maxZoom: 18
     }});
     const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
@@ -632,30 +697,30 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       maxZoom: 17
     }});
     L.control.layers({{
-      'Claro (Esri Light Gray)': esriLight,
+      'Grafite (Esri Dark Gray)': esriDark,
       'OpenStreetMap': osmBase,
       'Satélite (Esri)': esriSat
     }}, null, {{ position: 'topright' }}).addTo(map);
 
     function colorFor(val, metric) {{
       if (metric === 'iech') {{
-        return val >= 60 ? '#b91c1c' : val >= 45 ? '#ea580c' : val >= 30 ? '#f59e0b' : val >= 18 ? '#0f766e' : '#5eead4';
+        return val >= 60 ? '#c43c3c' : val >= 45 ? '#d96b38' : val >= 30 ? '#d4a03c' : val >= 18 ? '#4d8b6f' : '#2d6a6a';
       }}
       if (metric === 'icq') {{
-        return val >= 0.8 ? '#b91c1c' : val >= 0.5 ? '#ea580c' : val >= 0.2 ? '#f59e0b' : val > 0 ? '#0f766e' : '#cbd5e1';
+        return val >= 0.8 ? '#c43c3c' : val >= 0.5 ? '#d96b38' : val >= 0.2 ? '#d4a03c' : val > 0 ? '#3d9a8b' : '#2a2d32';
       }}
-      return val <= -1.5 ? '#b91c1c' : val <= -0.8 ? '#ea580c' : val <= -0.2 ? '#f59e0b' : val <= 0.5 ? '#99f6e4' : '#0f766e';
+      return val <= -1.5 ? '#c43c3c' : val <= -0.8 ? '#d96b38' : val <= -0.2 ? '#d4a03c' : val <= 0.5 ? '#4d8b6f' : '#2d6a6a';
     }}
 
     function interpretCell(p) {{
-      if (p.iech >= 50) return 'Célula sob alto estresse hídrico: combina pressão de rede (ICQ) e/ou déficit climático.';
-      if (p.icq >= 0.5) return 'Trecho fluvial com alto comprometimento quantitativo frente à vazão Q95% da ANA.';
+      if (p.iech >= 50) return 'Célula sob alto estresse hídrico: combina pressão de rede (ICQ) e/ou déficit de chuva.';
+      if (p.icq >= 0.5) return 'Trecho fluvial com comprometimento elevado frente à disponibilidade Q95% da ANA.';
       if (p.z3m <= -0.8) return 'Déficit pluviométrico relevante nos últimos 3 meses segundo interpolação IDW do INMET.';
-      return 'Condição hídrica moderada/confortável na média dos últimos 12 meses.';
+      return 'Condição hídrica moderada ou confortável na média dos últimos 12 meses.';
     }}
 
     function updateInspector(p) {{
-      document.getElementById('insp-id').textContent = 'Célula H3 R6: ' + p.h3;
+      document.getElementById('insp-id').textContent = 'H3 R6 ' + p.h3;
       document.getElementById('insp-iech').textContent = p.iech.toFixed(1).replace('.', ',');
       document.getElementById('insp-icq').textContent = p.icq.toFixed(3).replace('.', ',');
       document.getElementById('insp-z3m').textContent = p.z3m.toFixed(2).replace('.', ',');
@@ -674,16 +739,16 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
     const geoLayer = L.geoJSON(PAYLOAD.geojson_r6, {{
       style: (f) => ({{
         fillColor: colorFor(f.properties[currentMetric], currentMetric),
-        fillOpacity: 0.82,
-        color: '#ffffff',
-        weight: 0.2
+        fillOpacity: 0.78,
+        color: '#141517',
+        weight: 0.25
       }}),
       onEachFeature: (f, layer) => {{
         const p = f.properties;
         layer.on('mouseover', () => updateInspector(p));
         layer.on('click', () => updateInspector(p));
         layer.bindTooltip(
-          `<b>H3 R6:</b> ${{p.h3}}<br><b>IECH:</b> ${{p.iech}} · <b>ICQ:</b> ${{p.icq}} · <b>Z-3m:</b> ${{p.z3m}}`,
+          `<b>H3 R6:</b> ${{p.h3}}<br>IECH ${{p.iech}} | ICQ ${{p.icq}} | Z-3m ${{p.z3m}}`,
           {{ sticky: true }}
         );
       }}
@@ -699,21 +764,21 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       renderLegend(m);
       geoLayer.setStyle(f => ({{
         fillColor: colorFor(f.properties[m], m),
-        fillOpacity: 0.82,
-        color: '#ffffff',
-        weight: 0.2
+        fillOpacity: 0.78,
+        color: '#141517',
+        weight: 0.25
       }}));
     }}
 
     function flyToHotspot(lat, lon, zoom, slug) {{
-      document.querySelectorAll('.hotspot-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.hotspot-item').forEach(b => b.classList.remove('active'));
       const el = document.getElementById('hs-' + slug);
       if (el) el.classList.add('active');
       map.flyTo([lat, lon], zoom, {{ duration: 0.9 }});
     }}
 
     function resetView() {{
-      document.querySelectorAll('.hotspot-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.hotspot-item').forEach(b => b.classList.remove('active'));
       map.flyTo([-13.5, -43.5], 6, {{ duration: 0.8 }});
     }}
 
@@ -722,17 +787,17 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       data: {{
         labels: PAYLOAD.timeseries.map(d => d.ano_mes),
         datasets: [
-          {{ label: 'IECH (0–100)', data: PAYLOAD.timeseries.map(d => d.iech), borderColor: '#ea580c', backgroundColor: 'rgba(234,88,12,0.08)', tension: 0.25, pointRadius: 2, yAxisID: 'y' }},
-          {{ label: 'Z-3m (chuva)', data: PAYLOAD.timeseries.map(d => d.z3m), borderColor: '#0f766e', tension: 0.25, pointRadius: 2, yAxisID: 'y1' }}
+          {{ label: 'IECH (0–100)', data: PAYLOAD.timeseries.map(d => d.iech), borderColor: '#d98a3c', tension: 0.25, pointRadius: 2, yAxisID: 'y' }},
+          {{ label: 'Z-3m (chuva)', data: PAYLOAD.timeseries.map(d => d.z3m), borderColor: '#3d9a8b', tension: 0.25, pointRadius: 2, yAxisID: 'y1' }}
         ]
       }},
       options: {{
         responsive: true,
-        plugins: {{ legend: {{ labels: {{ color: '#334155', boxWidth: 10, font: {{ size: 10 }} }} }} }},
+        plugins: {{ legend: {{ labels: {{ color: '#a9afb8', boxWidth: 10, font: {{ size: 10 }} }} }} }},
         scales: {{
-          x: {{ ticks: {{ color: '#64748b', maxTicksLimit: 6, font: {{ size: 9 }} }}, grid: {{ display: false }} }},
-          y: {{ position: 'left', ticks: {{ color: '#ea580c', font: {{ size: 9 }} }}, grid: {{ color: '#e2e8f0' }} }},
-          y1: {{ position: 'right', grid: {{ drawOnChartArea: false }}, ticks: {{ color: '#0f766e', font: {{ size: 9 }} }} }}
+          x: {{ ticks: {{ color: '#767d87', maxTicksLimit: 6, font: {{ size: 9 }} }}, grid: {{ display: false }} }},
+          y: {{ position: 'left', ticks: {{ color: '#d98a3c', font: {{ size: 9 }} }}, grid: {{ color: 'rgba(255,255,255,0.06)' }} }},
+          y1: {{ position: 'right', grid: {{ drawOnChartArea: false }}, ticks: {{ color: '#3d9a8b', font: {{ size: 9 }} }} }}
         }}
       }}
     }});
@@ -744,8 +809,8 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
         datasets: [{{
           label: 'm³/s eq.',
           data: Object.values(PAYLOAD.setores_m3s),
-          backgroundColor: ['#ea580c', '#94a3b8', '#0f766e', '#64748b', '#cbd5e1', '#cbd5e1'],
-          borderRadius: 4
+          backgroundColor: ['#d98a3c', '#525760', '#3d9a8b', '#525760', '#525760', '#525760'],
+          borderRadius: 3
         }}]
       }},
       options: {{
@@ -753,8 +818,8 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
         responsive: true,
         plugins: {{ legend: {{ display: false }} }},
         scales: {{
-          x: {{ ticks: {{ color: '#64748b', font: {{ size: 9 }} }}, grid: {{ color: '#e2e8f0' }} }},
-          y: {{ ticks: {{ color: '#0f172a', font: {{ size: 10 }} }}, grid: {{ display: false }} }}
+          x: {{ ticks: {{ color: '#767d87', font: {{ size: 9 }} }}, grid: {{ color: 'rgba(255,255,255,0.06)' }} }},
+          y: {{ ticks: {{ color: '#eceef0', font: {{ size: 10 }} }}, grid: {{ display: false }} }}
         }}
       }}
     }});
