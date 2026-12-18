@@ -122,16 +122,15 @@ Todos os resultados abaixo foram extraídos do piloto real na **Região Hidrogr�
 
 ## 🧠 Concepção do Projeto e Interpretação da Análise
 
-### Como o código foi projetado (da arquitetura ao piloto real)
-O ponto de partida foi evitar a falha mais comum em análises hídricas com Uber H3: tratar o hexágono como unidade hidrológica autônoma, misturando usuários de bacias sem conexão hidráulica. Por isso o pipeline foi estruturado como um **lakehouse local-first Dual-Index** (Python 3.12, `uv`, `dlt`, `Polars 2.2`, `DuckDB 2.0.1`, `dbt-duckdb 1.12` e `Dagster 1.13`) orientado por cinco decisões de engenharia aplicadas desde o início:
-- **Física na rede, análise na grade:** a acumulação montante para jusante roda em **O(N)** sobre o grafo `NUTRJUS` da BHO 2017 5K com bloqueio explícito do dígito `0` (bacias endorreicas internas) e suporte a barramentos regularizadores (`QDeflu`, NT 75/2020), sendo só então projetada para H3 por tabela-ponte em **Albers Equal Area**.
-- **Descompasso entre gerações da BHO:** como o ISH (PNSH) ancora na BHO 2013 e a Q95% na BHO 2017 5K, cada base ganhou sua própria ponte espacial para H3 Res 7 (`0` microbacias órfãs).
-- **Vazão real e saneamento na Bronze:** a demanda do CNARH usa regime operacional mensal ($Q_{\text{dia}} \times H \times N$) para evitar a superestimação de **1,80×** da divisão simples por 3.600, enquanto o parser INMET aplica 5 defesas (metadados em 8 linhas, `UTF-8`/`Latin-1`, schema drift `2018→2019→2020+`, `-9999 → NULL` e `UTC → hora local`).
+### Por que o projeto foi desenhado assim
+- **Água corre em rios, não em hexágonos:** dividir o mapa em hexágonos facilita comparar regiões, mas dois pontos vizinhos podem pertencer a rios sem nenhuma ligação. Por isso, o projeto calcula primeiro quem retira água rio acima no desenho real da rede fluvial e só depois projeta o resultado para os hexágonos no mapa.
+- **Cruzar mapas de épocas diferentes no mesmo lugar:** os dados oficiais de disponibilidade de água e de segurança hídrica usam malhas de anos distintos que não se encaixam diretamente. A grade hexagonal funciona como uma base comum para unir tudo sem distorção.
+- **Calcular o uso real e limpar dados brutos:** assumir que toda bomba fica ligada 24 horas por dia o ano inteiro exagera o consumo de água. O cálculo considera as horas por dia e os dias por mês declarados em cada autorização, além de limpar falhas de medição das estações de chuva antes de montar o mapa.
 
-### Interpretação hidrológica dos resultados (São Francisco)
-- **Demanda concentrada na irrigação com conflito local:** a irrigação soma **824,6 m³/s** (**81,0%** da vazão consuntiva outorgada), contra **76,4 m³/s** (7,5%) do abastecimento público, gerando **2.212 hexágonos Res 7** onde uso urbano e irrigação disputam diretamente a mesma célula.
-- **Espinha dendrítica sensível a ciclos secos:** no mapa, o comprometimento (`ICQ`) acompanha os eixos fluviais onde a demanda acumulada de montante comprime a `Q95%`, e déficits trimestrais de chuva (`Z-3m` negativo em abril/2025) elevam o estresse composto (**IECH**) na bacia inteira.
-- **Dois regimes opostos nos hotspots:** o **Oeste Baiano (Aquífero Urucuia)** e o **Norte de Minas (Verde Grande)** evidenciam migração para água subterrânea (**1.482 poços vs. 455 superficiais** no Urucuia; **2.342 poços** e pico de **IECH 78,1** no Verde Grande), enquanto o **Submédio São Francisco (Petrolina/Juazeiro)** concentra captações superficiais (**3.032 superficiais** vs. 51 poços) e registra o maior IECH médio dos três polos (**28,2**).
+### O que os dados do São Francisco mostraram na prática
+- **A irrigação concentra a maior parte da demanda:** cerca de **8 em cada 10 litros** autorizados na bacia vão para irrigação (**81,0%**), contra **7,5%** para abastecimento público. Em **2.212 hexágonos**, cidades e lavouras disputam água na mesma região.
+- **O estresse segue os rios e piora nos períodos secos:** as linhas laranja e vermelhas no mapa acompanham os trechos onde o uso acumulado aperta a vazão disponível. Quando chove abaixo da média por três meses seguidos (como em abril de 2025), o estresse sobe em toda a bacia.
+- **Dois padrões diferentes nas áreas mais pressionadas:** no **Oeste Baiano (Aquífero Urucuia)** e no **Norte de Minas (Verde Grande)**, a pressão migrou fortemente para **poços subterrâneos** (mais de 3 poços para cada captação em rio no Urucuia, e pico de estresse **78,1** no Verde Grande). No **Submédio São Francisco (Petrolina/Juazeiro)** ocorre o inverso: a disputa se concentra na água retirada direto do rio (**3.032 captações superficiais**), produzindo o maior estresse médio entre os três polos (**28,2**).
 
 ---
 

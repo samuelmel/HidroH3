@@ -122,16 +122,15 @@ All figures below come from the real **São Francisco Hydrographic Region** pilo
 
 ## 🧠 Project Design and Analytical Interpretation
 
-### How the codebase was engineered (from architecture to real pilot)
-The core design goal was avoiding the most frequent flaw in H3-based water studies: treating hexagons as autonomous hydrological units, which mixes users from disconnected basins. The pipeline was built as a **local-first Dual-Index lakehouse** (Python 3.12, `uv`, `dlt`, `Polars 2.2`, `DuckDB 2.0.1`, `dbt-duckdb 1.12`, and `Dagster 1.13`) around three engineering decisions:
-- **Physics on the river graph, analytics on the grid:** upstream-to-downstream accumulation runs in **O(N)** over the BHO 2017 5K `NUTRJUS` DAG with explicit digit-`0` endorheic blocking and NT 75/2020 reservoir rules (`QDeflu`), and is then projected onto H3 via an **Albers Equal Area** crosswalk.
-- **Resolving BHO version drift:** because ISH (PNSH) uses BHO 2013 while Q95% uses BHO 2017 5K, each dataset has its own independent spatial bridge to H3 Res 7 (**0** orphan microbasins).
-- **Real monthly flow and Bronze hygiene:** CNARH demand uses monthly operating schedules ($Q_{\text{dia}} \times H \times N$) to prevent the **1.80×** overestimation of dividing by 3,600, while the INMET parser enforces 5 defenses (8-line headers, `UTF-8`/`Latin-1`, `2018→2019→2020+` schema drift, `-9999 → NULL`, and `UTC → local time`).
+### Why the project was designed this way
+- **Water flows along rivers, not hexagons:** splitting a map into hexagons makes regions easy to compare, but two neighboring points can belong to completely disconnected rivers. The pipeline first tracks who withdraws water upstream along the real river network and only then projects the results onto map hexagons.
+- **Joining maps from different eras on one grid:** official water-availability and water-security layers come from different watershed versions that do not line up directly. The hexagonal grid acts as a shared bridge so all sources combine cleanly.
+- **Estimating realistic water use and cleaning raw weather data:** assuming every pump runs 24 hours a day all year exaggerates consumption. Here, demand uses the actual hours per day and days per month declared in each permit, while weather station faults are cleaned before generating the maps.
 
-### Hydrological interpretation of the São Francisco findings
-- **Agriculture dominates demand with direct local competition:** irrigation represents **824.6 m³/s** (**81.0%** of equivalent permitted consumptive flow) versus **76.4 m³/s** (7.5%) for public supply, producing **2,212 H3 Res 7 cells** with direct Urban × Agro overlap.
-- **Dendritic river stress amplified by drought cycles:** network commitment (`ICQ`) traces the exact river stems where accumulated upstream demand compresses `Q95%`, while 3-month rainfall deficits (such as April 2025 negative `Z-3m`) lift composite **IECH** across the basin.
-- **Two distinct hotspot regimes:** **Western Bahia (Urucuia Aquifer)** and **Northern Minas (Verde Grande)** show strong groundwater substitution (**1,482 wells vs. 455 surface permits** in Urucuia; **2,342 wells** and peak **IECH 78.1** in Verde Grande), whereas the **Sub-Middle São Francisco (Petrolina/Juazeiro)** operates under intense surface abstraction (**3,032 surface permits** vs. 51 wells) with the highest mean IECH among the three poles (**28.2**).
+### What the São Francisco data showed in practice
+- **Irrigation drives most of the demand:** roughly **8 out of every 10 liters** authorized in the basin go to irrigation (**81.0%**), versus **7.5%** for public water supply. In **2,212 hexagons**, cities and farms compete for water in the same area.
+- **Stress follows river stems and intensifies during droughts:** the orange and red veins on the map trace the exact rivers where upstream demand squeezes available flow. When rainfall stays below average for three straight months (as in April 2025), stress rises across the whole basin.
+- **Two distinct patterns in the most pressured regions:** in **Western Bahia (Urucuia Aquifer)** and **Northern Minas (Verde Grande)**, users rely heavily on **groundwater wells** (more than 3 wells per river intake in Urucuia, and a peak stress score of **78.1** in Verde Grande). In the **Sub-Middle São Francisco (Petrolina/Juazeiro)**, the opposite happens: competition concentrates on direct **river withdrawals** (**3,032 surface permits**), creating the highest average stress among the three poles (**28.2**).
 
 ---
 
