@@ -238,25 +238,27 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {{
-      --abyss: #0b1220;
-      --basin-surface: #111c2e;
-      --basin-elevated: #17263d;
-      --river-line: rgba(148, 163, 184, 0.14);
-      --river-line-strong: rgba(56, 189, 248, 0.42);
-      --ink-primary: #f8fafc;
-      --ink-secondary: #cbd5e1;
-      --ink-tertiary: #94a3b8;
-      --ink-muted: #64748b;
-      --hydro-accent: #38bdf8;
-      --stress-warn: #f97316;
-      --stress-crit: #dc2626;
-      --stress-ok: #22c55e;
+      --paper: #f7f8fa;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --ink-1: #0f172a;
+      --ink-2: #334155;
+      --ink-3: #64748b;
+      --ink-4: #94a3b8;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #14b8a6;
+      --warn: #ea580c;
+      --crit: #b91c1c;
+      --crit-bg: #fef2f2;
     }}
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     body {{
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--abyss);
-      color: var(--ink-primary);
+      background: var(--paper);
+      color: var(--ink-1);
       width: 100vw;
       height: 100vh;
       overflow: hidden;
@@ -267,187 +269,182 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
     header {{
       width: 100%;
       padding: 10px 20px;
-      background: var(--basin-surface);
-      border-bottom: 1px solid var(--river-line);
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
       flex-shrink: 0;
     }}
-    .brand {{ display: flex; align-items: center; gap: 12px; }}
+    .brand {{ display: flex; align-items: center; gap: 10px; }}
     .brand-dot {{
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--hydro-accent);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+      width: 10px; height: 10px; border-radius: 3px;
+      background: var(--accent);
     }}
-    header h1 {{ font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }}
-    header .sub {{ font-size: 0.78rem; color: var(--ink-tertiary); margin-top: 2px; }}
+    header h1 {{ font-size: 1.02rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-1); }}
+    header .sub {{ font-size: 0.77rem; color: var(--ink-3); margin-top: 1px; }}
     .header-pills {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }}
     .pill {{
-      font-size: 0.74rem; color: var(--ink-secondary);
-      background: var(--basin-elevated);
-      border: 1px solid var(--river-line);
-      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.74rem; color: var(--ink-2);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 4px 10px; border-radius: 6px;
     }}
-    .pill strong {{ color: var(--hydro-accent); }}
+    .pill strong {{ color: var(--ink-1); }}
 
     .observatory {{
       flex: 1;
       width: 100%;
       display: grid;
-      grid-template-columns: 310px 1fr 400px;
+      grid-template-columns: 308px 1fr 396px;
       min-height: 0;
     }}
     .rail {{
-      background: var(--basin-surface);
+      background: var(--surface);
       overflow-y: auto;
-      padding: 14px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }}
-    .rail-left {{ border-right: 1px solid var(--river-line); }}
-    .rail-right {{ border-left: 1px solid var(--river-line); }}
+    .rail-left {{ border-right: 1px solid var(--line); }}
+    .rail-right {{ border-left: 1px solid var(--line); }}
 
     .section-title {{
-      font-size: 0.7rem;
-      font-weight: 600;
+      font-size: 0.69rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-tertiary);
+      letter-spacing: 0.07em;
+      color: var(--ink-3);
       margin-bottom: 8px;
     }}
 
-    /* Seletor de camadas com explicação didática */
     .metric-list {{ display: flex; flex-direction: column; gap: 8px; }}
     .metric-btn {{
       width: 100%;
       text-align: left;
-      background: var(--abyss);
-      border: 1px solid var(--river-line);
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 10px 12px;
-      color: var(--ink-primary);
+      color: var(--ink-1);
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
     }}
-    .metric-btn:hover {{ background: var(--basin-elevated); }}
+    .metric-btn:hover {{ background: var(--paper); border-color: var(--line-strong); }}
     .metric-btn.active {{
-      background: var(--basin-elevated);
-      border-color: var(--river-line-strong);
-      box-shadow: inset 3px 0 0 var(--hydro-accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      box-shadow: inset 3px 0 0 var(--accent);
     }}
-    .metric-btn .m-title {{ font-size: 0.85rem; font-weight: 600; display: flex; justify-content: space-between; }}
-    .metric-btn .m-tag {{ font-size: 0.68rem; color: var(--hydro-accent); font-weight: 500; }}
-    .metric-btn .m-help {{ font-size: 0.75rem; color: var(--ink-tertiary); margin-top: 4px; line-height: 1.38; }}
+    .metric-btn .m-title {{ font-size: 0.84rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; }}
+    .metric-btn .m-tag {{ font-size: 0.68rem; color: var(--accent); font-weight: 600; white-space: nowrap; }}
+    .metric-btn .m-help {{ font-size: 0.74rem; color: var(--ink-2); margin-top: 4px; line-height: 1.4; }}
 
-    /* Inspetor de célula */
     .inspector {{
-      background: var(--abyss);
-      border: 1px solid var(--river-line);
+      background: var(--paper);
+      border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 12px;
+      padding: 11px 12px;
     }}
-    .insp-id {{ font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; color: var(--hydro-accent); }}
+    .insp-id {{ font-family: ui-monospace, Consolas, monospace; font-size: 0.74rem; color: var(--accent); font-weight: 600; }}
     .insp-grid {{
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
     }}
-    .insp-stat {{ background: var(--basin-surface); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--river-line); }}
-    .insp-stat .l {{ font-size: 0.66rem; color: var(--ink-muted); text-transform: uppercase; }}
-    .insp-stat .v {{ font-size: 0.95rem; font-weight: 700; margin-top: 2px; }}
-    .insp-note {{ font-size: 0.74rem; color: var(--ink-secondary); margin-top: 8px; line-height: 1.4; }}
+    .insp-stat {{ background: var(--surface); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); }}
+    .insp-stat .l {{ font-size: 0.65rem; color: var(--ink-3); text-transform: uppercase; font-weight: 600; }}
+    .insp-stat .v {{ font-size: 0.95rem; font-weight: 700; margin-top: 2px; color: var(--ink-1); }}
+    .insp-note {{ font-size: 0.73rem; color: var(--ink-2); margin-top: 8px; line-height: 1.4; }}
 
-    /* Hotspots clicáveis */
     .hotspot-list {{ display: flex; flex-direction: column; gap: 8px; }}
     .hotspot-btn {{
       width: 100%;
       text-align: left;
-      background: var(--abyss);
-      border: 1px solid var(--river-line);
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 10px 11px;
-      color: var(--ink-primary);
+      color: var(--ink-1);
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
     }}
     .hotspot-btn:hover, .hotspot-btn.active {{
-      background: var(--basin-elevated);
-      border-color: var(--river-line-strong);
+      background: var(--paper);
+      border-color: var(--accent-border);
     }}
     .hs-top {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; }}
-    .hs-name {{ font-size: 0.8rem; font-weight: 600; }}
+    .hs-name {{ font-size: 0.8rem; font-weight: 600; color: var(--ink-1); }}
     .hs-badge {{
       font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
-      background: rgba(220, 38, 38, 0.2); color: #fca5a5; white-space: nowrap;
+      background: var(--crit-bg); color: var(--crit); border: 1px solid #fecaca; white-space: nowrap;
     }}
-    .hs-desc {{ font-size: 0.72rem; color: var(--ink-tertiary); margin-top: 4px; line-height: 1.35; }}
-    .hs-meta {{ display: flex; gap: 10px; margin-top: 6px; font-size: 0.7rem; color: var(--ink-secondary); }}
+    .hs-desc {{ font-size: 0.72rem; color: var(--ink-3); margin-top: 4px; line-height: 1.35; }}
+    .hs-meta {{ display: flex; gap: 10px; margin-top: 6px; font-size: 0.7rem; color: var(--ink-2); }}
     .reset-btn {{
       width: 100%;
-      background: transparent;
-      border: 1px dashed var(--river-line);
-      color: var(--ink-tertiary);
-      padding: 6px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;
+      background: var(--paper);
+      border: 1px dashed var(--line-strong);
+      color: var(--ink-2);
+      padding: 6px; border-radius: 6px; font-size: 0.75rem; font-weight: 500; cursor: pointer;
     }}
-    .reset-btn:hover {{ color: var(--ink-primary); border-color: var(--hydro-accent); }}
+    .reset-btn:hover {{ color: var(--accent); border-color: var(--accent); }}
 
-    /* Mapa central */
     .map-stage {{ position: relative; width: 100%; height: 100%; min-height: 520px; }}
-    #map {{ width: 100%; height: 100%; background: #0f172a; }}
+    #map {{ width: 100%; height: 100%; background: #e5e7eb; }}
     .map-legend {{
       position: absolute;
       bottom: 20px;
       left: 16px;
       z-index: 600;
-      background: rgba(11, 18, 32, 0.9);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
-      border: 1px solid var(--river-line);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
       border-radius: 8px;
       padding: 10px 12px;
-      min-width: 220px;
+      min-width: 225px;
       pointer-events: auto;
     }}
-    .legend-title {{ font-size: 0.76rem; font-weight: 700; color: var(--ink-primary); }}
-    .legend-sub {{ font-size: 0.68rem; color: var(--ink-tertiary); margin-top: 2px; margin-bottom: 8px; }}
+    .legend-title {{ font-size: 0.76rem; font-weight: 700; color: var(--ink-1); }}
+    .legend-sub {{ font-size: 0.68rem; color: var(--ink-3); margin-top: 2px; margin-bottom: 8px; }}
     .legend-items {{ display: flex; flex-direction: column; gap: 4px; }}
-    .legend-row {{ display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--ink-secondary); }}
-    .swatch {{ width: 14px; height: 10px; border-radius: 2px; flex-shrink: 0; }}
+    .legend-row {{ display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--ink-2); }}
+    .swatch {{ width: 14px; height: 10px; border-radius: 2px; border: 1px solid rgba(15, 23, 42, 0.12); flex-shrink: 0; }}
 
-    /* Painel analítico direito */
     .kpi-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }}
     .kpi-card {{
-      background: var(--abyss);
-      border: 1px solid var(--river-line);
+      background: var(--paper);
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 10px 12px;
     }}
-    .kpi-card .k-label {{ font-size: 0.68rem; color: var(--ink-tertiary); text-transform: uppercase; letter-spacing: 0.04em; }}
-    .kpi-card .k-val {{ font-size: 1.25rem; font-weight: 700; margin-top: 3px; color: var(--ink-primary); }}
-    .kpi-card .k-sub {{ font-size: 0.7rem; color: var(--ink-muted); margin-top: 2px; }}
+    .kpi-card .k-label {{ font-size: 0.67rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }}
+    .kpi-card .k-val {{ font-size: 1.25rem; font-weight: 700; margin-top: 3px; color: var(--ink-1); }}
+    .kpi-card .k-sub {{ font-size: 0.7rem; color: var(--ink-3); margin-top: 2px; }}
 
     .chart-card {{
-      background: var(--abyss);
-      border: 1px solid var(--river-line);
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 12px;
     }}
-    .chart-card h3 {{ font-size: 0.82rem; font-weight: 600; color: var(--ink-primary); margin-bottom: 3px; }}
-    .chart-card .c-help {{ font-size: 0.72rem; color: var(--ink-tertiary); margin-bottom: 10px; line-height: 1.35; }}
+    .chart-card h3 {{ font-size: 0.82rem; font-weight: 700; color: var(--ink-1); margin-bottom: 2px; }}
+    .chart-card .c-help {{ font-size: 0.72rem; color: var(--ink-3); margin-bottom: 10px; line-height: 1.35; }}
 
     details.guide {{
-      background: var(--abyss);
-      border: 1px solid var(--river-line);
+      background: var(--paper);
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.75rem;
-      color: var(--ink-secondary);
+      font-size: 0.74rem;
+      color: var(--ink-2);
       line-height: 1.45;
     }}
     details.guide summary {{
       cursor: pointer;
       font-weight: 600;
-      color: var(--hydro-accent);
+      color: var(--accent);
       list-style: none;
     }}
     details.guide ul {{ margin-top: 8px; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }}
@@ -531,7 +528,7 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="k-label">IECH Médio / Pico</div>
-            <div class="k-val">{k['iech_medio']:.1f} <span style="font-size:0.85rem;color:#fca5a5">/ {k['iech_pico']:.1f}</span></div>
+            <div class="k-val">{k['iech_medio']:.1f} <span style="font-size:0.85rem;color:#b91c1c">/ {k['iech_pico']:.1f}</span></div>
             <div class="k-sub">{_fmt_int(k['hex_alto_estresse'])} cél. em alto estresse (≥50)</div>
           </div>
           <div class="kpi-card">
@@ -584,46 +581,46 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
         title: 'IECH — Estresse Composto (0–100)',
         sub: '35% ICQ + 25% Competição + 25% Clima + 15% ISH',
         items: [
-          ['#dc2626', '≥ 60 — Crítico'],
-          ['#f97316', '45 – 60 — Alto estresse'],
-          ['#eab308', '30 – 45 — Atenção'],
-          ['#22c55e', '18 – 30 — Moderado'],
-          ['#0ea5e9', '< 18 — Confortável']
+          ['#b91c1c', '≥ 60 — Crítico'],
+          ['#ea580c', '45 – 60 — Alto estresse'],
+          ['#f59e0b', '30 – 45 — Atenção'],
+          ['#0f766e', '18 – 30 — Moderado'],
+          ['#5eead4', '< 18 — Confortável']
         ]
       }},
       icq: {{
         title: 'ICQ — Comprometimento da Rede',
         sub: 'Demanda acumulada de montante / Q95% ANA',
         items: [
-          ['#dc2626', '≥ 0,80 — Crítico / saturado'],
-          ['#f97316', '0,50 – 0,80 — Muito preocupante'],
-          ['#eab308', '0,20 – 0,50 — Atenção'],
-          ['#38bdf8', '> 0,00 – 0,20 — Baixo comprometimento'],
-          ['#1e293b', '0,00 — Sem trecho Q95 avaliado / zero']
+          ['#b91c1c', '≥ 0,80 — Crítico / saturado'],
+          ['#ea580c', '0,50 – 0,80 — Muito preocupante'],
+          ['#f59e0b', '0,20 – 0,50 — Atenção'],
+          ['#0f766e', '> 0,00 – 0,20 — Baixo comprometimento'],
+          ['#cbd5e1', '0,00 — Sem trecho Q95 avaliado / zero']
         ]
       }},
       z3m: {{
         title: 'Anomalia Pluviométrica (Z-3m)',
         sub: 'Desvios-padrão em relação à climatologia INMET',
         items: [
-          ['#dc2626', '≤ -1,5 — Seca severa'],
-          ['#f97316', '-1,5 a -0,8 — Seca moderada'],
-          ['#eab308', '-0,8 a -0,2 — Abaixo da média'],
-          ['#22c55e', '-0,2 a +0,5 — Normal'],
-          ['#0284c7', '> +0,5 — Acima da média']
+          ['#b91c1c', '≤ -1,5 — Seca severa'],
+          ['#ea580c', '-1,5 a -0,8 — Seca moderada'],
+          ['#f59e0b', '-0,8 a -0,2 — Abaixo da média'],
+          ['#99f6e4', '-0,2 a +0,5 — Normal'],
+          ['#0f766e', '> +0,5 — Acima da média']
         ]
       }}
     }};
 
     const map = L.map('map', {{ preferCanvas: true }}).setView([-13.5, -43.5], 6);
-    const esriDark = L.layerGroup([
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+    const esriLight = L.layerGroup([
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
         attribution: '&copy; Esri | HidroH3 (ANA/INMET)',
         maxZoom: 16
       }}),
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
         maxZoom: 16,
-        opacity: 0.78
+        opacity: 0.85
       }})
     ]).addTo(map);
     const osmBase = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
@@ -635,19 +632,19 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       maxZoom: 17
     }});
     L.control.layers({{
-      'Escuro (Esri Dark Gray)': esriDark,
+      'Claro (Esri Light Gray)': esriLight,
       'OpenStreetMap': osmBase,
       'Satélite (Esri)': esriSat
     }}, null, {{ position: 'topright' }}).addTo(map);
 
     function colorFor(val, metric) {{
       if (metric === 'iech') {{
-        return val >= 60 ? '#dc2626' : val >= 45 ? '#f97316' : val >= 30 ? '#eab308' : val >= 18 ? '#22c55e' : '#0ea5e9';
+        return val >= 60 ? '#b91c1c' : val >= 45 ? '#ea580c' : val >= 30 ? '#f59e0b' : val >= 18 ? '#0f766e' : '#5eead4';
       }}
       if (metric === 'icq') {{
-        return val >= 0.8 ? '#dc2626' : val >= 0.5 ? '#f97316' : val >= 0.2 ? '#eab308' : val > 0 ? '#38bdf8' : '#1e293b';
+        return val >= 0.8 ? '#b91c1c' : val >= 0.5 ? '#ea580c' : val >= 0.2 ? '#f59e0b' : val > 0 ? '#0f766e' : '#cbd5e1';
       }}
-      return val <= -1.5 ? '#dc2626' : val <= -0.8 ? '#f97316' : val <= -0.2 ? '#eab308' : val <= 0.5 ? '#22c55e' : '#0284c7';
+      return val <= -1.5 ? '#b91c1c' : val <= -0.8 ? '#ea580c' : val <= -0.2 ? '#f59e0b' : val <= 0.5 ? '#99f6e4' : '#0f766e';
     }}
 
     function interpretCell(p) {{
@@ -677,9 +674,9 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
     const geoLayer = L.geoJSON(PAYLOAD.geojson_r6, {{
       style: (f) => ({{
         fillColor: colorFor(f.properties[currentMetric], currentMetric),
-        fillOpacity: 0.76,
-        color: '#0b1220',
-        weight: 0.25
+        fillOpacity: 0.82,
+        color: '#ffffff',
+        weight: 0.2
       }}),
       onEachFeature: (f, layer) => {{
         const p = f.properties;
@@ -702,9 +699,9 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       renderLegend(m);
       geoLayer.setStyle(f => ({{
         fillColor: colorFor(f.properties[m], m),
-        fillOpacity: 0.76,
-        color: '#0b1220',
-        weight: 0.25
+        fillOpacity: 0.82,
+        color: '#ffffff',
+        weight: 0.2
       }}));
     }}
 
@@ -725,17 +722,17 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
       data: {{
         labels: PAYLOAD.timeseries.map(d => d.ano_mes),
         datasets: [
-          {{ label: 'IECH (0–100)', data: PAYLOAD.timeseries.map(d => d.iech), borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.12)', tension: 0.25, pointRadius: 2, yAxisID: 'y' }},
-          {{ label: 'Z-3m (chuva)', data: PAYLOAD.timeseries.map(d => d.z3m), borderColor: '#38bdf8', tension: 0.25, pointRadius: 2, yAxisID: 'y1' }}
+          {{ label: 'IECH (0–100)', data: PAYLOAD.timeseries.map(d => d.iech), borderColor: '#ea580c', backgroundColor: 'rgba(234,88,12,0.08)', tension: 0.25, pointRadius: 2, yAxisID: 'y' }},
+          {{ label: 'Z-3m (chuva)', data: PAYLOAD.timeseries.map(d => d.z3m), borderColor: '#0f766e', tension: 0.25, pointRadius: 2, yAxisID: 'y1' }}
         ]
       }},
       options: {{
         responsive: true,
-        plugins: {{ legend: {{ labels: {{ color: '#cbd5e1', boxWidth: 10, font: {{ size: 10 }} }} }} }},
+        plugins: {{ legend: {{ labels: {{ color: '#334155', boxWidth: 10, font: {{ size: 10 }} }} }} }},
         scales: {{
-          x: {{ ticks: {{ color: '#94a3b8', maxTicksLimit: 6, font: {{ size: 9 }} }}, grid: {{ display: false }} }},
-          y: {{ position: 'left', ticks: {{ color: '#f97316', font: {{ size: 9 }} }}, grid: {{ color: 'rgba(148,163,184,0.1)' }} }},
-          y1: {{ position: 'right', grid: {{ drawOnChartArea: false }}, ticks: {{ color: '#38bdf8', font: {{ size: 9 }} }} }}
+          x: {{ ticks: {{ color: '#64748b', maxTicksLimit: 6, font: {{ size: 9 }} }}, grid: {{ display: false }} }},
+          y: {{ position: 'left', ticks: {{ color: '#ea580c', font: {{ size: 9 }} }}, grid: {{ color: '#e2e8f0' }} }},
+          y1: {{ position: 'right', grid: {{ drawOnChartArea: false }}, ticks: {{ color: '#0f766e', font: {{ size: 9 }} }} }}
         }}
       }}
     }});
@@ -747,7 +744,7 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
         datasets: [{{
           label: 'm³/s eq.',
           data: Object.values(PAYLOAD.setores_m3s),
-          backgroundColor: ['#f97316', '#64748b', '#38bdf8', '#818cf8', '#22c55e', '#94a3b8'],
+          backgroundColor: ['#ea580c', '#94a3b8', '#0f766e', '#64748b', '#cbd5e1', '#cbd5e1'],
           borderRadius: 4
         }}]
       }},
@@ -756,8 +753,8 @@ def build_dashboard_html(output_path: Path | None = None) -> Path:
         responsive: true,
         plugins: {{ legend: {{ display: false }} }},
         scales: {{
-          x: {{ ticks: {{ color: '#94a3b8', font: {{ size: 9 }} }}, grid: {{ color: 'rgba(148,163,184,0.1)' }} }},
-          y: {{ ticks: {{ color: '#e2e8f0', font: {{ size: 10 }} }}, grid: {{ display: false }} }}
+          x: {{ ticks: {{ color: '#64748b', font: {{ size: 9 }} }}, grid: {{ color: '#e2e8f0' }} }},
+          y: {{ ticks: {{ color: '#0f172a', font: {{ size: 10 }} }}, grid: {{ display: false }} }}
         }}
       }}
     }});

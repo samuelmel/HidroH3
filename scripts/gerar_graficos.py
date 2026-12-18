@@ -121,14 +121,24 @@ def plot_serie_mensal_iech_clima(metrics: dict) -> Path:
     bar_colors = [VERMELHO if v <= -0.5 else LARANJA if v < 0 else AZUL for v in z3m]
     ax2.bar(x, z3m, color=bar_colors, width=0.68, alpha=0.88)
     ax2.axhline(0.0, color="#334155", linewidth=0.9)
-    ax2.axhline(-1.0, color=VERMELHO, linestyle="--", linewidth=1.1, label="Limiar seca moderada (Z = -1,0)")
+    ax2.axhline(-1.0, color=VERMELHO, linestyle="--", linewidth=1.2)
+    ax2.text(
+        len(meses) - 0.5,
+        -1.06,
+        "Limiar seca moderada (Z = -1,0)",
+        color=VERMELHO,
+        fontsize=8.8,
+        fontweight="bold",
+        ha="right",
+        va="top",
+    )
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
     ax2.grid(axis="y", linestyle="--", alpha=0.35, color="#94a3b8")
     ax2.set_ylabel("Anomalia Z-3m (SPI-3 proxy)", fontsize=10, color="#334155")
+    ax2.set_ylim(-1.28, 0.96)
     ax2.set_xticks(x[::2])
     ax2.set_xticklabels(meses[::2], rotation=35, ha="right", fontsize=8.5)
-    ax2.legend(loc="lower left", frameon=False, fontsize=9)
 
     fig.tight_layout()
     out = IMG_DIR / "02_serie_mensal_iech_clima.png"
