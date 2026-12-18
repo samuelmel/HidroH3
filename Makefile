@@ -31,8 +31,9 @@ build-silver:
 
 build-pilot:
 	$(UV) run python -m hidroh3.spatial.h3_bridges
+	$(UV) run python -m hidroh3.spatial.hydro_demand
 	$(DBT) seed
 	$(DBT) run
 
 export-geo:
-	@echo "Fase 3: exportação GeoParquet ordenado por ST_Hilbert"
+	$(UV) run python -m hidroh3.spatial.export_gold

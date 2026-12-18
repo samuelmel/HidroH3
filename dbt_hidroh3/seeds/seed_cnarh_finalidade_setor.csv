@@ -3,10 +3,22 @@ Abastecimento Público,Abastecimento Público / Consumo Humano,true
 Consumo Humano,Abastecimento Público / Consumo Humano,true
 Irrigação,Irrigação,true
 Indústria,Indústria,true
+Termoelétrica,Indústria,true
+Termelétrica,Indústria,true
 Mineração,Mineração,true
+Mineração - Outros Processos Extrativos,Mineração,true
+Mineração - Extração de Areia/Cascalho em Leito de Rio,Mineração,true
 Criação Animal,Criação Animal / Aquicultura,true
 Aquicultura,Criação Animal / Aquicultura,true
-Termelétrica,Indústria,true
+Aquicultura em Tanque Escavado,Criação Animal / Aquicultura,true
+Aquicultura em Tanque Rede,Não Consuntivo,false
 Aproveitamento Hidroelétrico,Não Consuntivo,false
+Obras Hidráulicas,Não Consuntivo,false
+Reservatório/Barramento/Regularização de Vazões para Usos Múltiplos,Não Consuntivo,false
+Esgotamento Sanitário,Lançamento de Efluentes,false
 Lançamento de Efluentes,Lançamento de Efluentes,false
+Transposição,Outros,true
+Serviços,Outros,true
+Outras,Outros,true
 Outros,Outros,true
+Sem Finalidade,Outros,true

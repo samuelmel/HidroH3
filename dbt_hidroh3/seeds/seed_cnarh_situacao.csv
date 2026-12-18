@@ -5,3 +5,8 @@ out_tsp_cd,tsp_ds_canonico,inclui_demanda_efetiva,inclui_demanda_em_analise,obse
 4,Uso Insignificante,true,false,Combinado com OUT_TPO_CD = 8; contabilizar com flag de insignificante
 5,Indeferido,false,false,Descartado da demanda efetiva
 6,Inválido,false,false,Descartado da demanda efetiva
+7,Autorizado,true,false,Ato estadual autorizado ativo
+8,Validade outorga prorrogada,true,false,Outorga ativa com validade prorrogada
+9,Anulação,false,false,Ato anulado descartado
+10,Ato Anulado,false,false,Ato anulado descartado
+11,Outra,false,false,Situação não efetiva descartada

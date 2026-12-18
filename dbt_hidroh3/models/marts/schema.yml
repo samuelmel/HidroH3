@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: dim_h3_malha_r7
+    description: "Dimensão espacial H3 Res 7 com áreas reais, hierarquia R6/R5, ISH (PNSH) e geometria ordenada por ST_Hilbert."
+    columns:
+      - name: h3_r7
+        tests:
+          - not_null
+          - unique
+      - name: area_km2
+        tests:
+          - not_null
+
+  - name: bridge_bho_h3_r7
+    description: "Tabela-ponte geoespacial BHO 2017 5K <-> H3 Res 7 com pesos complementares."
+    columns:
+      - name: cotrecho
+        tests:
+          - not_null
+      - name: h3_r7
+        tests:
+          - not_null
+
+  - name: fct_competicao_setorial_h3
+    description: "Competição multissetorial (HHI, diversidade de conflito) e pressão subterrânea em H3 Res 7."
+    columns:
+      - name: h3_r7
+        tests:
+          - not_null
+          - unique
+
+  - name: fct_estresse_hidrico_h3_mensal
+    description: "Fato mensal de estresse e competição hídrica em H3 Res 7 com os 4 pilares e IECH (0–100)."
+    columns:
+      - name: h3_r7
+        tests:
+          - not_null
+      - name: ano_mes
+        tests:
+          - not_null
+      - name: iech_score_0_100
+        tests:
+          - not_null
+
+  - name: fct_clima_inmet_estacao_mensal
+    description: "Série mensal consolidada de estações automáticas INMET (completude >= 80%, Z-score 1m/3m, PNP)."
+    columns:
+      - name: codigo_wmo
+        tests:
+          - not_null
+      - name: ano_mes
+        tests:
+          - not_null
