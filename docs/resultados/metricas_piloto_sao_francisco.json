@@ -1,0 +1,196 @@
+{
+  "kpis": {
+    "n_hex_r7": 114713,
+    "iech_medio": 22.13,
+    "iech_pico": 78.07,
+    "hex_alto_estresse": 6016,
+    "dist_media_inmet_km": 74.2,
+    "n_outorgas_sup": 32714,
+    "n_outorgas_sub": 24713,
+    "hex_conflito_urb_agro": 2212
+  },
+  "setores_m3s": {
+    "Irrigação": 824.56,
+    "Abastecimento": 76.36,
+    "Indústria": 19.77,
+    "Mineração": 3.47,
+    "Pecuária/Aquic.": 8.53,
+    "Outros": 84.72
+  },
+  "timeseries": [
+    {
+      "ano_mes": "2024-12",
+      "iech": 22.2,
+      "z3m": 0.061,
+      "precip_mm": 123.5
+    },
+    {
+      "ano_mes": "2025-01",
+      "iech": 20.67,
+      "z3m": 0.415,
+      "precip_mm": 236.5
+    },
+    {
+      "ano_mes": "2025-02",
+      "iech": 23.21,
+      "z3m": -0.211,
+      "precip_mm": 31.8
+    },
+    {
+      "ano_mes": "2025-03",
+      "iech": 23.94,
+      "z3m": -0.37,
+      "precip_mm": 63.8
+    },
+    {
+      "ano_mes": "2025-04",
+      "iech": 26.6,
+      "z3m": -0.963,
+      "precip_mm": 72.6
+    },
+    {
+      "ano_mes": "2025-05",
+      "iech": 24.75,
+      "z3m": -0.421,
+      "precip_mm": 16.6
+    },
+    {
+      "ano_mes": "2025-06",
+      "iech": 22.8,
+      "z3m": 0.068,
+      "precip_mm": 17.0
+    },
+    {
+      "ano_mes": "2025-07",
+      "iech": 24.77,
+      "z3m": -0.379,
+      "precip_mm": 5.3
+    },
+    {
+      "ano_mes": "2025-08",
+      "iech": 24.66,
+      "z3m": -0.325,
+      "precip_mm": 8.6
+    },
+    {
+      "ano_mes": "2025-09",
+      "iech": 24.83,
+      "z3m": -0.347,
+      "precip_mm": 13.5
+    },
+    {
+      "ano_mes": "2025-10",
+      "iech": 25.16,
+      "z3m": -0.44,
+      "precip_mm": 30.8
+    },
+    {
+      "ano_mes": "2025-11",
+      "iech": 24.7,
+      "z3m": -0.42,
+      "precip_mm": 103.4
+    },
+    {
+      "ano_mes": "2025-12",
+      "iech": 24.24,
+      "z3m": -0.428,
+      "precip_mm": 129.5
+    },
+    {
+      "ano_mes": "2026-01",
+      "iech": 22.31,
+      "z3m": 0.021,
+      "precip_mm": 191.1
+    },
+    {
+      "ano_mes": "2026-02",
+      "iech": 20.47,
+      "z3m": 0.446,
+      "precip_mm": 212.8
+    },
+    {
+      "ano_mes": "2026-03",
+      "iech": 19.08,
+      "z3m": 0.797,
+      "precip_mm": 154.5
+    },
+    {
+      "ano_mes": "2026-04",
+      "iech": 19.46,
+      "z3m": 0.751,
+      "precip_mm": 36.5
+    },
+    {
+      "ano_mes": "2026-05",
+      "iech": 22.24,
+      "z3m": 0.18,
+      "precip_mm": 11.8
+    },
+    {
+      "ano_mes": "2026-06",
+      "iech": 24.96,
+      "z3m": -0.452,
+      "precip_mm": 14.3
+    },
+    {
+      "ano_mes": "2026-07",
+      "iech": 24.2,
+      "z3m": -0.241,
+      "precip_mm": 5.0
+    },
+    {
+      "ano_mes": "2026-08",
+      "iech": 22.3,
+      "z3m": 0.24,
+      "precip_mm": 7.3
+    },
+    {
+      "ano_mes": "2026-09",
+      "iech": 23.42,
+      "z3m": -0.008,
+      "precip_mm": 17.1
+    },
+    {
+      "ano_mes": "2026-10",
+      "iech": 21.25,
+      "z3m": 0.5,
+      "precip_mm": 83.0
+    },
+    {
+      "ano_mes": "2026-11",
+      "iech": 21.59,
+      "z3m": 0.326,
+      "precip_mm": 133.6
+    }
+  ],
+  "hotspots": [
+    {
+      "nome": "Oeste Baiano / Aquífero Urucuia",
+      "n_hex": 6823,
+      "n_sup": 455,
+      "n_sub": 1482,
+      "q_irrig_m3s": 136.65,
+      "iech_medio": 24.78,
+      "iech_pico": 72.23
+    },
+    {
+      "nome": "Norte de Minas / Verde Grande",
+      "n_hex": 5385,
+      "n_sup": 803,
+      "n_sub": 2342,
+      "q_irrig_m3s": 34.42,
+      "iech_medio": 24.66,
+      "iech_pico": 78.07
+    },
+    {
+      "nome": "Submédio São Francisco (Petrolina/Juazeiro)",
+      "n_hex": 3333,
+      "n_sup": 3032,
+      "n_sub": 51,
+      "q_irrig_m3s": 84.45,
+      "iech_medio": 28.23,
+      "iech_pico": 73.7
+    }
+  ],
+  "n_hex_r6": 16821
+}

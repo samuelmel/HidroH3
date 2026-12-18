@@ -1,4 +1,4 @@
-.PHONY: setup verify-env dbt-debug test lint ingest-ana ingest-inmet build-silver build-pilot export-geo build-dashboard dagster-dev list-regions
+.PHONY: setup verify-env dbt-debug test lint ingest-ana ingest-inmet build-silver build-pilot export-geo build-dashboard graficos dagster-dev list-regions
 
 UV := uv
 DBT_DIR := dbt_hidroh3
@@ -40,6 +40,9 @@ export-geo:
 
 build-dashboard:
 	$(UV) run python -m hidroh3.app.build_dashboard
+
+graficos:
+	$(UV) run python scripts/gerar_graficos.py
 
 dagster-dev:
 	$(UV) run dagster dev -m orchestration.dagster_app.definitions

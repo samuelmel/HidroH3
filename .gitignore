@@ -28,9 +28,10 @@ dbt_hidroh3/logs/
 dbt_hidroh3/dbt_packages/
 dbt_hidroh3/.user.yml
 
-# dlt / secrets / env
+# dlt / dagster / secrets / env
 .env
 .dlt/secrets.toml
+.tmp_dagster_home_*/
 *.local
 
 # OS / IDE

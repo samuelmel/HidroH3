@@ -15,6 +15,7 @@ COMMANDS: dict[str, list[list[str]]] = {
     "build-demand": [[sys.executable, "-m", "hidroh3.spatial.hydro_demand"]],
     "export-geo": [[sys.executable, "-m", "hidroh3.spatial.export_gold"]],
     "build-dashboard": [[sys.executable, "-m", "hidroh3.app.build_dashboard"]],
+    "graficos": [[sys.executable, "scripts/gerar_graficos.py"]],
     "list-regions": [[sys.executable, "-m", "hidroh3.spatial.national_batch", "--list"]],
     "dagster-dev": [
         [sys.executable, "-m", "dagster", "dev", "-m", "orchestration.dagster_app.definitions"]
